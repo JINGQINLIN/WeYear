@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>WeYear</title>
+<style>
+:root{--ink:#fdf0f1;--ink2:#dab4bc;--rule:rgba(255,220,226,.2);--hot:#f0603f;--ease:cubic-bezier(.16,1,.3,1);
+--serif:"Noto Serif SC","Source Han Serif SC","STZhongsong","SimSun",serif;--sans:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--din:"Bahnschrift","Noto Sans SC",sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden}
+body{background:#430a1d;color:var(--ink);font:15px/1.6 var(--sans);user-select:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+#who{justify-content:center}.names{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 40px;max-width:640px}.names button{padding:11px 24px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--rule);font:700 18px var(--serif);transition:background .3s,color .3s;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.names button:hover{background:var(--hot);color:#2b0610}
+.nudge{animation:nudge .5s var(--ease)}@keyframes nudge{0%{transform:translateX(-9px)}40%{transform:translateX(6px)}100%{transform:none}}
+.drag{position:fixed;inset:0 0 auto;height:46px;z-index:5}
+.win{position:fixed;right:10px;top:8px;z-index:6;display:flex}.win button{width:40px;height:32px;border-radius:6px;display:grid;place-items:center;transition:background .2s}.win button:hover{background:rgba(255,255,255,.12)}.win svg{width:12px;height:12px;stroke:var(--ink);stroke-width:1.3;fill:none}
+#orb{position:fixed;width:760px;height:760px;left:0;top:0;transition:transform 1.4s var(--ease),opacity 1s;pointer-events:none}
+body[data-p=hello] #orb{transform:translate(430px,-50px)}
+body[data-p=intro] #orb{transform:translate(110px,-50px)}
+body:is([data-p=put],[data-p=who]) #orb{transform:translate(470px,60px) scale(.92);opacity:.4}
+body[data-p=ask] #orb{transform:translate(560px,120px) scale(.9);opacity:.35}
+body[data-p=set] #orb{transform:translate(690px,-420px) scale(.8);opacity:.2}
+body[data-p=run] #orb{transform:translate(110px,-65px) scale(.76)}
+body[data-p=done] #orb{transform:translate(430px,-50px)}
+.pg{position:fixed;inset:0;padding:64px 64px 48px;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .5s,visibility 0s .5s}
+.pg>*{transform:translateY(24px);transition:transform .9s var(--ease)}
+body[data-p=who] #who,body[data-p=put] #put,body[data-p=ask] #ask,body:is([data-p=hello],[data-p=intro]) #hello,body[data-p=set] #set,body[data-p=run] #run,body[data-p=done] #done{visibility:visible;opacity:1;transition:opacity .8s .15s}
+body[data-p=who] #who>*,body[data-p=put] #put>*,body[data-p=ask] #ask>*,body[data-p=hello] #hello>*,body[data-p=set] #set>*,body[data-p=run] #run>*,body[data-p=done] #done>*{transform:none}
+#hello,#done{justify-content:center}
+h1{font:700 112px/.95 var(--din);font-stretch:80%;letter-spacing:-.03em;margin:0 0 22px -6px}
+/* 开场：字母依次升起 */
+h1 span{display:inline-block;overflow:clip;overflow-clip-margin:.1em}h1 i{display:inline-block;font-style:normal;transition:transform 1.2s var(--ease) calc(.25s + var(--i)*55ms)}body[data-p=intro] h1 i{transform:translateY(118%)}
+#hello .say,#hello .bar{transition:transform 1.1s var(--ease) .75s,opacity .9s .75s}body[data-p=intro] :is(.say,.bar){opacity:0;transform:translateY(26px)}.win{transition:opacity 1s 1s}body[data-p=intro] .win{opacity:0}
+body.bye{opacity:0;transition:opacity .28s}
+h2{font:900 40px/1.25 var(--serif);margin:0}
+.say{font:700 25px/1.6 var(--serif);margin:0 0 44px}
+.go{background:var(--hot);color:#2b0610;font-weight:700;font-size:16px;padding:14px 34px;border-radius:99px;transition:transform .5s var(--ease),background .3s}.go:hover{background:#ff7a5b;transform:scale(1.04)}.go:disabled{opacity:.4;pointer-events:none}
+.txt{color:var(--ink2);padding:12px 4px;transition:color .2s}.txt:hover{color:var(--ink)}
+.bar{display:flex;gap:26px;align-items:center}
+#set{padding-top:48px;gap:24px;justify-content:space-between}
+.line{display:flex;align-items:center;gap:22px}.line>b{font:700 16px var(--serif);width:44px;flex:none}
+.yrs{display:flex;gap:22px}.yrs button{font:600 30px/1 var(--din);color:var(--ink2);opacity:.55;transition:.3s}.yrs button[aria-pressed=true]{color:var(--ink);opacity:1}
+.mon{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;flex:1;max-width:640px}.mon button{height:38px;font:600 16px var(--din);background:rgba(255,220,226,.09);transition:background .3s,color .3s}.mon button:first-child{border-radius:8px 0 0 8px}.mon button:last-child{border-radius:0 8px 8px 0}.mon{transition:opacity .4s}.mon.off{opacity:.3;pointer-events:none}.mon .in{background:#8c2437}.mon .end{background:var(--hot);color:#2b0610}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px}.mods button:disabled{opacity:.22;cursor:default}
+.mods button{text-align:left;display:grid;grid-template-columns:24px 1fr;align-items:center;padding:9px 0;border-top:1px solid var(--rule);transition:opacity .3s;opacity:.45}.mods button[aria-checked=true]{opacity:1}
+.mods i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink2);transition:.4s var(--ease)}.mods [aria-checked=true] i{background:var(--hot);border-color:var(--hot);transform:scale(1.15)}
+.mods b{font:900 19px var(--serif)}.mods span{color:var(--ink2);font-size:13px;white-space:nowrap;grid-column:2;margin-top:-3px}
+#put{justify-content:center;gap:0}#put svg{width:132px;height:92px;overflow:visible;margin-bottom:38px}#put path{fill:none;stroke:var(--hot);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s cubic-bezier(.6,0,.2,1) .25s}#put path+path{stroke:#f3cfc4;transition-delay:.7s}#put circle{fill:var(--hot);transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .7s cubic-bezier(.34,1.56,.64,1) 1.25s}#put circle+circle{transition-delay:1.37s}#put circle+circle+circle{transition-delay:1.49s}body[data-p=put] #put path{stroke-dashoffset:0}body[data-p=put] #put circle{transform:none}#put h2{font-size:52px}#put p{margin:14px 0 40px;color:var(--ink2);font-size:17px}
+#ask{justify-content:center;gap:34px}.asks{max-width:620px}.asks>div,.asks>.sw{display:grid;grid-template-columns:1fr auto;gap:2px 30px;width:100%;text-align:left;padding:17px 0;border-top:1px solid var(--rule);align-items:center}.asks b{font:900 21px var(--serif)}.asks span{grid-column:1;color:var(--ink2);font-size:14px}.asks .sw i{grid-column:2;grid-row:1/3}.asks em{grid-column:2;grid-row:1/3;font-style:normal;color:var(--ink2);font-size:14px}.asks .sw:disabled{opacity:.35;cursor:default}
+.sw{display:flex;align-items:center;gap:10px}.sw i{width:42px;height:24px;border-radius:99px;background:rgba(255,220,226,.22);position:relative;transition:background .4s}.sw i:after{content:"";position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .5s var(--ease)}.sw[aria-checked=true] i{background:var(--hot)}.sw[aria-checked=true] i:after{transform:translateX(18px)}
+.tri{display:flex;align-items:center;gap:16px}.tri b:not(:first-child){margin-left:18px}#eg{margin-left:18px;padding-left:20px;border-left:1px solid rgba(255,220,226,.25);font:700 20px var(--serif);min-width:4em}.tri b{font:700 16px var(--serif)}.tri button{color:var(--ink2);opacity:.6;padding:4px 0;border-bottom:2px solid transparent;transition:.3s}.tri button[aria-pressed=true]{color:var(--ink);opacity:1;border-color:var(--hot)}.src[hidden]{display:none}.src{color:var(--ink2);display:flex;gap:16px;align-items:center;flex:1;overflow:hidden}
+#run{align-items:center;justify-content:center;text-align:center}#pct{font:700 104px/1 var(--din);font-stretch:80%;letter-spacing:-.03em}#pct small{font-size:36px;margin-left:4px;letter-spacing:0}
+#stage{font:700 19px var(--serif);height:32px;margin-top:4px;color:var(--ink2)}
+#err{position:fixed;inset:0;background:#b81d2e;z-index:4;padding:0 90px;display:flex;flex-direction:column;justify-content:center;gap:24px;clip-path:circle(0 at 50% 50%);visibility:hidden;transition:clip-path .9s var(--ease),visibility 0s .9s}#err.on{clip-path:circle(110% at 50% 50%);visibility:visible;transition:clip-path .9s var(--ease)}#err p{margin:0;font-size:17px;white-space:pre-line;max-width:38em;max-height:260px;overflow:auto;user-select:text}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body data-p="intro">
+<canvas id="orb" aria-hidden="true"></canvas>
+<div class="drag pywebview-drag-region"></div>
+<div class="win"><button id="min" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button><button id="x" aria-label="关闭"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>
+
+<section class="pg" id="hello"><h1 aria-label="WeYear"></h1><p class="say">把这一年的聊天，<br>读成一本年报。</p><div class="bar"><button class="go" id="begin">开始</button><button class="txt" id="demo">先看示例</button></div></section>
+
+<section class="pg" id="put"><svg viewBox="0 0 132 92" aria-hidden="true"><path pathLength="1" d="M66 6v44M48 34l18 18 18-18"/><path pathLength="1" d="M16 50v26a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V50"/></svg><h2>放好聊天记录</h2><p>把 CSV、JSON 或 TXT 文件，<br>放到 WeYear.exe 所在的文件夹。</p><div class="bar"><button class="go" id="known">放好了</button><button class="txt" data-pick="dir">选文件夹</button><button class="txt" data-pick="file">选文件</button><button class="txt" id="tpl">看看格式</button></div></section>
+
+<section class="pg" id="who"><h2>哪一位是你</h2><div class="names" id="people"></div><div class="bar"><button class="txt" id="whoback">返回</button></div></section>
+
+<section class="pg" id="ask"><h2>读取范围</h2><div class="asks">
+<div><b>时间与次数</b><span>什么时候、和谁、说了多少</span><em>必需</em></div>
+<button class="sw" id="gText" role="switch" aria-checked="false"><b>聊天文字</b><span>常说的词、年度汉字、聊天 MBTI</span><i></i></button>
+<button class="sw" id="gModel" role="switch" aria-checked="false"><b>语义模型</b><span>在这台电脑上，理解话题与心情</span><i></i></button>
+</div><div class="bar"><button class="go" id="agree">继续</button><button class="txt" id="allow">全部允许</button></div></section>
+
+<section class="pg" id="set">
+<h2>年报内容</h2>
+<div class="line"><b>年份</b><div class="yrs" id="yrs"></div></div>
+<div class="line"><b>月份</b><div class="mon" id="mon"></div></div>
+<div class="mods" id="mods"></div>
+<div class="line" style="gap:30px"><div class="src" id="none" hidden>没有找到聊天记录<button class="txt" data-pick="dir">选文件夹</button><button class="txt" data-pick="file">选文件</button></div>
+<button class="sw" id="groups" role="switch" aria-checked="true"><i></i>群聊</button><div class="tri" id="names"><b>名字</b><button type="button" data-k="style" data-v="name" aria-pressed="true">原名</button><button type="button" data-k="style" data-v="initial" aria-pressed="false">首字母</button><b>遮挡</b><button type="button" data-k="cover" data-v="" aria-pressed="true">无</button><button type="button" data-k="cover" data-v="last" aria-pressed="false">末位</button><button type="button" data-k="cover" data-v="first" aria-pressed="false">只留首位</button><button type="button" data-k="cover" data-v="all" aria-pressed="false">全部</button><output id="eg">沈知意</output></div></div>
+<div class="bar" style="justify-content:space-between"><span class="bar"><button class="txt" id="back">返回</button><button class="txt" id="scope">读取范围</button></span><button class="go" id="make">生成年报</button></div>
+</section>
+
+<section class="pg" id="run"><div id="pct" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span>0</span><small>%</small></div><div id="stage" aria-live="polite"></div></section>
+
+<section class="pg" id="done"><h2 style="font-size:58px">写好啦~</h2><div class="bar" style="margin-top:40px"><button class="go" id="open">翻开年报</button><button class="txt" id="phone">手机预览</button><button class="txt" id="folder">打开文件夹</button><button class="txt" id="again">再做一份</button></div></section>
+<div id="err" role="alert"><h2>没能完成</h2><p></p><div><button class="go" style="background:#fdf0f1">知道了</button></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id),body=document.body,go=p=>body.dataset.p=p;
+const MOD={portrait:['画像','你是怎样的人'],mbti:['MBTI','聊天里的性格'],year:['起伏','节日与大事'],rhythm:['作息','清晨到深夜'],people:['关系','谁一直都在'],circles:['圈层','相遇与重逢'],talks:['对话','默契与手速'],words:['语言','年度汉字'],topics:['话题','你们在聊什么'],moods:['心情','情绪的底色'],fun:['勋章','今年的成就'],more:['往来','群聊与通话']};
+let year=0,source='',ALL=0,range=[1,12],first=null,api=null,value=0,shown=0;
+
+/* 声纹：平时呼吸；生成时按真实进度一圈圈点亮 */
+const cv=$('orb'),g=cv.getContext('2d'),N=240,R=760,seed=[...Array(N)].map((_,i)=>[.35+.65*Math.abs(Math.sin(i*12.9898)*43758.5453%1),.3+.7*Math.abs(Math.sin(i*78.233)*12543.123%1)]);
+cv.width=cv.height=R*1.5;let run=0,open=0,t0=0;
+function orb(t){requestAnimationFrame(orb);t/=1000;const busy=body.dataset.p=='run';run+=((busy?1:0)-run)*.05;open=t0?Math.min(1,(t-t0)/2.1):0;const grow=1-(1-open)**4;shown+=(value-shown)*.09;
+ if(busy){const n=Math.min(100,Math.round(shown*100));$('pct').firstChild.textContent=n;$('pct').setAttribute('aria-valuenow',n)}
+ g.setTransform(1.5,0,0,1.5,0,0);g.clearRect(0,0,R,R);g.translate(R/2,R/2);g.lineCap='round';g.lineWidth=3;
+ for(let i=0;i<N;i++){const e=Math.min(1,Math.max(0,(open*1.75-i/N*.75)));if(!e)continue;const out=1-(1-e)**3,a=i/N*Math.PI*2-Math.PI/2+t*.02*(1-run)-(1-grow)*1.6,w=1+.22*Math.sin(t*1.4-i/N*Math.PI*10)*Math.sin(t*.5+i/N*Math.PI*4),lit=i/N<=shown,front=busy?Math.max(0,1-Math.abs(i/N-shown)*22)*.35:0,o=1-run+run*(lit?1:.14);
+  const c=Math.cos(a),s=Math.sin(a),b=232*(.35+.65*grow),p=seed[i][0]*118*w*(1+front)*out,q=seed[i][1]*78*w*out;g.globalAlpha=o*Math.min(1,e*3);g.strokeStyle='#f0603f';g.beginPath();g.moveTo(c*(b+3),s*(b+3));g.lineTo(c*(b+3+p),s*(b+3+p));g.stroke();
+  g.globalAlpha=o*.8*(1-run*.55);g.strokeStyle='#f3cfc4';g.beginPath();g.moveTo(c*(b-3),s*(b-3));g.lineTo(c*(b-3-q*(1-run*.5)),s*(b-3-q*(1-run*.5)));g.stroke()}}
+requestAnimationFrame(orb);
+
+const mon=()=>[...$('mon').children].forEach((b,i)=>{const m=i+1;b.className=m==range[0]||m==range[1]?'end':m>range[0]&&m<range[1]?'in':''});
+$('mon').innerHTML=[...Array(12)].map((_,i)=>`<button type="button" aria-label="${i+1} 月">${i+1}</button>`).join('');
+$('mon').onclick=e=>{const m=[...$('mon').children].indexOf(e.target)+1;if(!m)return;if(first==null){first=m;range=[m,m]}else{range=[Math.min(first,m),Math.max(first,m)];first=null}mon()};mon();
+$('mods').innerHTML=Object.entries(MOD).map(([k,[n,d]])=>`<button type="button" role="switch" aria-checked="true" data-k="${k}"><i></i><b>${n}</b><span>${d}</span></button>`).join('');
+let need={text:['mbti','words','topics','moods'],model:['topics','moods']},grants=null,modelReady=true;
+/* 没有授权的角度直接不可选 */
+const scope=()=>{[...$('mods').children].forEach(b=>{const k=b.dataset.k,no=need.text.includes(k)&&!grants?.text||need.model.includes(k)&&!grants?.model;if(b.disabled!=no){b.disabled=no;b.setAttribute('aria-checked',!no)}});ready()};
+const ready=()=>$('make').disabled=!$('mods').querySelector('[aria-checked=true]')||!source;
+const flip=b=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!='true');ready()},on=id=>$(id).getAttribute('aria-checked')=='true';
+$('mods').onclick=e=>{const b=e.target.closest('button');if(b)flip(b)};$('groups').onclick=e=>flip(e.currentTarget);
+let names='name';{const now={style:'name',cover:''},EG={name:'沈知意','name-last':'沈知*','name-first':'沈**',initial:'SZY','initial-last':'SZ*','initial-first':'S**',hidden:'***'};
+$('names').onclick=e=>{const{k,v}=e.target.dataset;if(!k)return;now[k]=v;if(k=='style'&&now.cover=='all')now.cover='';$('names').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==now[b.dataset.k]&&!(b.dataset.k=='style'&&now.cover=='all')));names=now.cover=='all'?'hidden':now.cover?`${now.style}-${now.cover}`:now.style;$('eg').textContent=EG[names]}}
+const years=y=>{year=y;$('yrs').innerHTML=[0,1,2,3].map(i=>`<button type="button" data-y="${y-i}" aria-pressed="${!i}">${y-i}</button>`).join('')+`<button type="button" data-y="all" aria-pressed="false" style="font-family:var(--serif);font-weight:900;font-size:25px">全部</button>`};
+$('yrs').onclick=e=>{if(e.target.tagName!='BUTTON')return;const all=e.target.dataset.y=='all';year=all?ALL:+e.target.dataset.y;$('mon').classList.toggle('off',all);[...$('yrs').children].forEach(b=>b.setAttribute('aria-pressed',b==e.target))};
+years(new Date().getFullYear());ready();
+
+const fail=t=>{$('err').querySelector('p').textContent=t;$('err').classList.add('on')};
+$('err').querySelector('button').onclick=()=>{$('err').classList.remove('on');go('set')};
+/* 旁边已经有数据就直接往下走，没有才提示怎么放 */
+const next=()=>go(grants?'set':'ask'),have=s=>{if(s&&s!=source)me='';source=s||source;$('none').hidden=!!source;ready();return!!source};
+$('begin').onclick=()=>source?next():go('put');$('known').onclick=async()=>{if(have(api?await api.scan():source))return next();const p=$('put').querySelector('p');p.textContent='这个文件夹里还没有找到聊天记录，也可以手动选择。';p.classList.remove('nudge');p.offsetWidth;p.classList.add('nudge')};
+const asks=()=>{const t=on('gText');$('gModel').disabled=!t||!modelReady;if(!t||!modelReady)$('gModel').setAttribute('aria-checked','false')};
+$('gText').onclick=()=>{flip($('gText'));asks()};$('gModel').onclick=()=>flip($('gModel'));
+const agree=async()=>{const t=on('gText'),m=on('gModel');grants=api?await api.grant(t,m):{text:t,model:m};scope();go('set')};$('agree').onclick=agree;
+$('allow').onclick=()=>{$('gText').setAttribute('aria-checked','true');if(modelReady)$('gModel').setAttribute('aria-checked','true');asks();agree()};
+$('scope').onclick=()=>{$('gText').setAttribute('aria-checked',!!grants?.text);$('gModel').setAttribute('aria-checked',!!grants?.model);asks();go('ask')};$('back').onclick=()=>go('hello');$('again').onclick=()=>{value=shown=0;go('set')};
+$('demo').onclick=()=>api?.demo();$('open').onclick=()=>api.open_report();$('phone').onclick=()=>api.open_phone();$('folder').onclick=()=>api.open_folder();$('min').onclick=()=>api?.minimize();$('x').onclick=()=>{document.body.classList.add('bye');setTimeout(()=>api?.close(),260)};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{const a=await api.pick(b.dataset.pick);if(a){have(a);if(body.dataset.p=='put')next()}});
+let me='';$('tpl').onclick=()=>api?.template();$('whoback').onclick=()=>go('set');
+$('people').onclick=e=>{if(e.target.tagName!='BUTTON')return;me=e.target.dataset.me;$('make').onclick()};
+const choose=l=>{$('people').replaceChildren(...l.map(n=>{const b=document.createElement('button');b.type='button';b.dataset.me=b.textContent=n;return b}));go('who')};
+$('make').onclick=async()=>{value=shown=0;$('stage').textContent='';go('run');
+ await api.start({year,months:range,modules:[...$('mods').querySelectorAll('[aria-checked=true]')].map(b=>b.dataset.k),groups:on('groups'),names,source,me});
+ const tick=async()=>{const p=await api.progress();value=p.value;if($('stage').textContent!=p.text)$('stage').textContent=p.text;
+  if(p.state=='error')return fail(p.error);if(p.state=='who')return choose(p.names);if(p.state=='done')return setTimeout(()=>{go('done');api.open_report()},900);setTimeout(tick,100)};tick()};
+addEventListener('pywebviewready',async()=>{api=window.pywebview.api;const s=await api.init();years(s.year);grants=s.grants;modelReady=s.modelReady!==false;asks();scope();ALL=s.allYears;have(s.source)});
+/* 开场由窗口显示后触发；没有等到时自行开始 */
+window.intro=()=>{if(t0)return;t0=performance.now()/1000;setTimeout(()=>body.dataset.p=='intro'&&go('hello'),1150)};setTimeout(()=>intro(),2500);document.querySelector('h1').innerHTML=[...'WeYear'].map((c,i)=>`<span aria-hidden="true"><i style="--i:${i}">${c}</i></span>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#430a1d">
+<meta name="format-detection" content="telephone=no">
+<title>WeYear 2026</title>
+<style>
+/* 设计令牌：--s1 = 我说，--s2 = 我听。每种色调的幕布各有一组 */
+:root{
+ --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","SimSun",serif;
+ --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ --din:"Bahnschrift","DIN Alternate","Barlow Condensed","Avenir Next Condensed","Noto Sans SC",sans-serif;
+ --ease:cubic-bezier(.16,1,.3,1);
+ color-scheme:light;
+}
+.ivory,.blush{--page:#faf7f8;--ink:#2a0812;--ink2:#6f4a53;--faint:#8a6670;--rule:rgba(67,10,29,.16);--grid:rgba(67,10,29,.08);
+ --s1:#a3152f;--s2:#e2a99f;--h0:#efe5e7;--h1:#ecc3ba;--h2:#dd8d82;--h3:#c4474a;--h4:#981730;--h5:#560a1f}
+.blush{--page:#f3e2e3;--h0:#e8d1d4;--h1:#e4b3ab;--s2:#d9958b}
+.wine{--page:#430a1d;--ink:#fdf0f1;--ink2:#dab4bc;--faint:#bd929b;--rule:rgba(255,220,226,.2);--grid:rgba(255,220,226,.1);
+ --s1:#f0603f;--s2:#f3cfc4;--h0:#571a2d;--h1:#8c332f;--h2:#b8452f;--h3:#dc5a3e;--h4:#f58a6e;--h5:#ffd3c5}
+.fire{--page:#b81d2e;--ink:#fff3ee;--ink2:#ffd4c9;--faint:#ffc0b2;--rule:rgba(255,240,235,.3);--grid:rgba(255,240,235,.16);--s1:#fff3ee;--s2:#f08a78}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;background:#430a1d;font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0;list-style:none}h1,h2,h3{text-spacing-trim:trim-start}
+.num{font-family:var(--din);font-weight:600;font-stretch:87%;letter-spacing:-.01em}
+
+/* 幕布：一屏一幕，后一幕滑上来盖住前一幕 */
+.scene{position:relative;background:var(--page);color:var(--ink);min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:clamp(72px,11vh,130px) max(5vw,20px);overflow:clip}
+.scene+.scene{border-radius:clamp(22px,3vw,44px) clamp(22px,3vw,44px) 0 0;margin-top:calc(-1*clamp(22px,3vw,44px))}
+.scene.same{border-radius:0;margin-top:0;padding-top:20px}
+.in{width:100%;max-width:1280px;margin:auto}
+h2{font:900 clamp(34px,5.6vw,80px)/1.18 var(--serif);letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere}
+.lede{margin-top:18px;font-size:clamp(16px,1.5vw,20px);color:var(--ink2);max-width:34em}
+.body{margin-top:clamp(36px,6vh,72px)}
+h3{font:700 clamp(19px,1.8vw,25px)/1.4 var(--serif);margin-bottom:22px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(48px,6vw,80px) clamp(36px,7vw,110px)}
+.wide{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:48px clamp(36px,6vw,90px);align-items:center}
+
+/* 逐字升起 */
+.ch{display:inline-block;overflow:clip;overflow-clip-margin:.12em;vertical-align:top}
+.ch>span{display:inline-block;transition:transform 1.1s var(--ease) calc(var(--i)*32ms),opacity .7s calc(var(--i)*32ms)}
+.wait .ch>span,.wait.ch>span{transform:translateY(105%) rotate(5deg);opacity:0}
+/* 上浮 */
+.up{transition:transform 1.2s var(--ease) var(--d,.12s),opacity 1s var(--d,.12s)}
+.up.wait{transform:translateY(46px);opacity:0}
+/* 图形生长 */
+.gy{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.1s var(--ease) calc(var(--i,0)*34ms)}
+.gt{transform-box:fill-box;transform-origin:50% 0;transition:transform 1.3s var(--ease) calc(var(--i,0)*3.2ms)}
+.gl{transform-box:fill-box;transform-origin:0 50%;transition:transform 1.2s var(--ease) calc(var(--i,0)*70ms)}
+.gr{transform-box:fill-box;transform-origin:100% 50%;transition:transform 1.2s var(--ease) calc(var(--i,0)*70ms)}
+.pop{transform-box:fill-box;transform-origin:center;transition:transform .9s cubic-bezier(.34,1.56,.64,1) calc(var(--i,0)*var(--k,45ms)),opacity .4s calc(var(--i,0)*var(--k,45ms))}
+.ln{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 2.2s cubic-bezier(.6,0,.2,1) calc(var(--i,0)*90ms)}
+.fd{transition:opacity 1.4s .7s}
+.wait .gy{transform:scaleY(0)}.wait .gt{transform:scaleY(0)}.wait .gl,.wait .gr{transform:scaleX(0)}.wait .pop{transform:scale(0);opacity:0}.wait .ln{stroke-dashoffset:1}.wait .fd{opacity:0}
+
+/* 封面 */
+.cover{min-height:100vh;min-height:100svh;padding:0 max(5vw,20px);align-items:stretch}
+.cover .in{position:relative;display:flex;align-items:center;height:100vh;height:100svh}
+.say{position:relative;z-index:1;pointer-events:none;transform:translateY(calc(var(--p,0)*-90px));opacity:calc(1 - var(--p,0)*1.3)}
+.say h1{font:900 clamp(28px,3.6vw,54px)/1.3 var(--serif)}
+.say .big{display:block;font-size:clamp(108px,17.5vw,270px);line-height:.95;font-stretch:75%;letter-spacing:-.03em;margin:.05em 0 .1em -.04em;font-weight:700}
+.disc{position:absolute;right:max(-9vw,-130px);top:50%;width:min(66vw,94vh,1000px);aspect-ratio:1;transform:translateY(-50%) scale(calc(1 + var(--p,0)*.55)) rotate(calc(var(--p,0)*38deg));opacity:calc(1 - var(--p,0)*.85)}
+.disc canvas{width:100%;height:100%;display:block}
+.read{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;font-size:15px;color:var(--ink2);line-height:1.5}
+.read b{display:block;color:var(--ink);font:600 clamp(24px,3vw,44px)/1.15 var(--din)}
+.cue{position:absolute;left:50%;bottom:0;width:1px;height:76px;overflow:hidden}.cue:before{content:"";position:absolute;inset:0;background:var(--ink);animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{0%{transform:translateY(-100%)}55%{transform:none}100%{transform:translateY(100%)}}
+
+/* 大数字 */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:38px 36px}
+.fig .k{font-size:15px;color:var(--ink2)}.fig .v{font-size:clamp(40px,4.4vw,64px);line-height:1.15;overflow-wrap:anywhere}.fig .v small{font:400 16px var(--sans);margin-left:5px;color:var(--ink2);letter-spacing:0}
+.fig .v.zh{font:900 clamp(26px,2.6vw,38px)/1.6 var(--serif)}.fig .s{font-size:15px;color:var(--ink2)}
+.stack{display:grid;gap:34px}
+.huge{display:grid;gap:clamp(26px,5vh,54px)}
+.huge li{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 24px;font:900 clamp(22px,2.6vw,38px)/1.4 var(--serif)}
+.huge .num{font-size:clamp(76px,11vw,170px);line-height:1;color:var(--s1);font-weight:700;font-stretch:75%}
+
+/* 画像 */
+.spec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(34px,5.5vh,58px) clamp(36px,7vw,110px)}
+.ax .poles{display:flex;justify-content:space-between;align-items:baseline;font:500 clamp(18px,1.6vw,23px) var(--serif);color:var(--faint)}
+.ax .on{color:var(--ink);font-weight:900}
+.ax .line{height:2px;background:var(--rule);margin-top:20px;position:relative}
+.ax .line i{position:absolute;top:-9px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--s1);left:var(--v);transition:left 1.6s var(--ease) .25s}
+.wait .ax .line i{left:50%}
+
+/* 图 */
+.plot{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.plot::-webkit-scrollbar{display:none}
+h4{margin:26px 0 12px;font-size:26px}h4:first-child{margin-top:0}.tl time small{display:block;font-size:16px;color:var(--ink2)}svg{display:block;overflow:visible}.plot svg{margin-inline:auto}svg text{fill:var(--ink2);font:13px var(--sans)}svg .n{font-family:var(--din)}svg .st{fill:var(--ink);font-weight:600}
+svg .halo{paint-order:stroke;stroke:var(--page);stroke-width:5px;stroke-linejoin:round}svg .hit{fill:transparent}svg .x{opacity:0;transition:opacity .15s}svg g:hover>.x{opacity:1}
+.leg{display:flex;gap:20px;font-size:14px;color:var(--ink2);margin-bottom:16px}.leg i{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:-1px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;margin-bottom:14px}.top .leg{margin:0;align-items:center}
+.seg{display:flex;gap:22px}.seg button{padding:6px 0;font-size:14px;color:var(--ink2);position:relative}.seg button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--s1);transform:scaleX(0);transition:transform .5s var(--ease)}.seg button[aria-pressed=true]{color:var(--ink);font-weight:700}.seg button[aria-pressed=true]:after{transform:none}
+
+/* 排行 */
+.row{display:grid;grid-template-columns:minmax(72px,9.5em) minmax(0,1fr) auto;gap:18px;align-items:center;padding:10px 0;border-top:1px solid var(--grid)}
+.row:first-child{border:0}.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trk{height:12px;display:flex;gap:2px;transform-origin:0 50%;transition:transform 1.3s var(--ease) calc(var(--i)*60ms)}.wait .trk{transform:scaleX(0)}
+.trk i{min-width:2px;border-radius:0 4px 4px 0;transition:width .8s var(--ease)}.trk i:not(:last-child){border-radius:0}
+.row .num{font-size:20px;text-align:right;min-width:54px}.row .num small{font:13px var(--sans);color:var(--ink2);margin-left:4px}
+.lead .row:first-child{padding:6px 0 22px}.lead .row:first-child .nm{font:900 28px var(--serif)}.lead .row:first-child .trk{height:24px}.lead .row:first-child .num{font-size:38px}
+
+/* 十二位主角 */
+.cast{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(28px,5vh,56px) 26px}
+.cast li{border-top:1px solid var(--rule);padding-top:12px}.cast em{font:600 clamp(34px,3.8vw,56px)/1 var(--din);color:var(--s1)}
+.cast b{display:block;font:900 clamp(18px,1.8vw,26px)/1.4 var(--serif);margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cast span{font-size:14px;color:var(--ink2)}
+.cast.word b{font-size:clamp(22px,2.6vw,38px);white-space:normal;overflow-wrap:anywhere;line-height:1.25}.cast.word em{font-size:20px;color:var(--ink2)}
+
+/* 赛跑 */
+.race{position:relative;height:calc(var(--rows)*54px)}
+.race .r{position:absolute;left:0;right:0;height:42px;display:grid;grid-template-columns:minmax(72px,9em) minmax(0,1fr);gap:16px;align-items:center;will-change:transform}
+.race .r .b{display:flex;align-items:center;gap:12px}.race .r i{height:24px;border-radius:0 5px 5px 0;background:var(--s2)}.race .r.one i{background:var(--s1)}.race .r .num{font-size:20px}
+.race .mon{position:absolute;right:0;bottom:-10px;font:700 clamp(90px,17vw,250px)/.8 var(--din);font-stretch:75%;color:var(--s1);opacity:.14;pointer-events:none}
+
+/* 节日、朋友、勋章、词墙 */
+.fest li,.who li{display:flex;align-items:baseline;gap:20px;border-top:1px solid var(--rule);padding:13px 0}.fest em{font:500 clamp(16px,1.4vw,20px) var(--serif);color:var(--ink2);width:4.2em;flex:none}
+.fest b,.who b{font:900 clamp(22px,2.2vw,32px)/1.35 var(--serif);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fest span,.who span{color:var(--ink2);font-size:15px;flex:none}
+.fest{columns:2;column-gap:clamp(36px,7vw,110px)}.fest li{break-inside:avoid}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:44px clamp(32px,5vw,80px)}.who b{font-size:20px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:clamp(34px,5vh,58px) 36px}
+.badges li{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center}.badges b{display:block;font:900 26px/1.3 var(--serif)}.badges span{font-size:15px;color:var(--ink2);line-height:1.5;display:block}
+.medal{width:84px;height:84px;transition:transform 1.2s var(--ease)}.badges li:hover .medal{transform:rotate(60deg) scale(1.06)}.badges .wait .medal{transform:scale(0) rotate(-120deg)}
+.wall{display:flex;flex-wrap:wrap;gap:.04em .5em;align-items:baseline;font-family:var(--serif);font-weight:900;line-height:1.16}.wall span{transition:color .3s,transform 1s var(--ease) calc(var(--i)*40ms),opacity .8s calc(var(--i)*40ms)}.wall span:hover{color:var(--s1)}.wait .wall span{opacity:0;transform:translateY(.5em)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:36px}.pair em{font:500 17px var(--serif);color:var(--ink2)}.pair b{display:block;font:900 clamp(32px,3.6vw,54px)/1.3 var(--serif);overflow-wrap:anywhere}.pair span{color:var(--ink2)}
+
+/* 年度汉字 */
+.glyph{position:absolute;right:-4vw;top:50%;font:900 min(92vw,118vh)/1 var(--serif);transform:translateY(calc(-54% + var(--y,0)*70px));color:#9c1425;pointer-events:none;user-select:none;transition:opacity 1.6s,filter 1.8s}.glyph.wait{opacity:0;filter:blur(30px)}
+.han{position:relative;max-width:680px}.han .num{font-size:clamp(80px,12vw,180px);line-height:1;font-weight:700;font-stretch:75%}
+
+/* 大事记 */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:40px 26px}
+.tl li{padding-top:18px;position:relative}.tl li:before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:var(--s1);transform-origin:0 0;transition:transform 1.2s var(--ease) var(--d)}.tl li.wait:before{transform:scaleX(0)}
+.tl time{font:600 clamp(30px,3vw,44px)/1.2 var(--din)}.tl b{display:block;font:700 18px/1.5 var(--serif)}.tl span{font-size:15px;color:var(--ink2);overflow-wrap:anywhere}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 30px;padding:18px 0;border-top:1px solid var(--rule);align-items:baseline}.lay b{font:900 24px var(--serif)}.lay .num{font-size:34px;text-align:right;min-width:2.6em}.lay .num small{font:14px var(--sans);color:var(--ink2);margin-left:4px}
+.spin{animation:spin 90s linear infinite;transform-box:view-box;transform-origin:center}.spin.back{animation-direction:reverse;animation-duration:130s}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 画报 */
+.studio{padding-inline:0}.studio .in{max-width:none}.studio .hd{padding-inline:max(5vw,20px);display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:24px}
+.reel{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x proximity;padding:44px max(5vw,20px) 56px;scrollbar-width:none;cursor:grab}.reel::-webkit-scrollbar{display:none}.reel.drag{cursor:grabbing;scroll-snap-type:none}
+.card{flex:none;width:min(70vw,340px);scroll-snap-align:center;perspective:900px;--d:calc(var(--i)*70ms)}
+.card canvas{width:100%;display:block;border-radius:8px;box-shadow:0 24px 50px -18px rgba(15,0,5,.7);transform:rotateX(calc(var(--ry,0)*-9deg)) rotateY(calc(var(--rx,0)*11deg));transition:transform .5s var(--ease)}
+.go{background:#f0603f;color:#2b0610;font-weight:700;font-size:17px;padding:15px 32px;border-radius:99px;transition:transform .5s var(--ease),background .3s}.go:hover{background:#ff7a5b;transform:scale(1.04)}.go[disabled]{opacity:.6;pointer-events:none}
+.names{flex-wrap:wrap;gap:6px 34px!important}.names>div{display:flex;align-items:center;gap:18px}.names.gone [data-k=style][aria-pressed=true]{color:var(--ink2);font-weight:400}.names.gone [data-k=style]:after{transform:scaleX(0)!important}
+.every{font-size:16px;color:var(--ink2);padding:8px 0;min-width:3.2em;text-align:left}.every:hover{color:var(--ink)}
+.ctl{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.tri{display:flex;align-items:center;gap:18px;font-size:16px}.tri b{font:700 17px var(--serif)}.tri button{color:var(--ink2);padding:8px 0;position:relative}.tri button:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:#f0603f;transform:scaleX(0);transition:transform .5s var(--ease)}.tri button[aria-pressed=true]{color:var(--ink);font-weight:700}.tri button[aria-pressed=true]:after{transform:none}
+
+.part{margin-top:clamp(56px,9vh,96px)}
+
+.mbti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3.4vw,56px)}.mbti b{display:block;font-size:clamp(150px,24vw,380px);line-height:.86;font-weight:700;font-stretch:75%;margin-left:-.03em}
+.mb{height:8px;border-radius:9px;background:var(--rule);margin:26px 0 12px}.mb i{display:block;height:100%;border-radius:9px;background:var(--ink);width:var(--w);transition:width 1.6s var(--ease) .5s}.wait .mb i{width:0}.mbti p{display:flex;justify-content:space-between;gap:8px;font-size:17px;font-weight:700}.mbti p span+span{opacity:.6;font-weight:400}
+.topics{display:grid;gap:clamp(4px,1vh,12px)}.topics div{display:grid;grid-template-columns:minmax(0,3.6fr) minmax(0,7fr) 84px;gap:24px;align-items:center;transition:transform 1.1s var(--ease) calc(var(--i)*70ms),opacity .8s calc(var(--i)*70ms)}.topics b{font:900 40px/1.2 var(--serif)}.topics i{height:14px;border-radius:9px;background:var(--s2);width:var(--w);transform-origin:0 50%;transition:transform 1.3s var(--ease) calc(var(--i)*70ms + .2s)}.topics div:first-child i{background:var(--s1)}.topics .num{font-size:24px;text-align:right}.wait .topics div{opacity:0;transform:translateX(-40px)}.wait .topics i{transform:scaleX(0)}
+.studio footer{display:flex;align-items:center;gap:12px;padding-inline:max(5vw,20px);font-size:14px;color:var(--faint)}.studio footer canvas{width:34px;height:34px}.studio footer b{font:700 22px var(--din);color:var(--ink)}.studio footer span{margin-left:auto}
+.go.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}.go.ghost:hover{background:rgba(255,220,226,.1)}.go.busy{opacity:1;background:linear-gradient(90deg,#8c2437 calc(var(--u,0)*100%),transparent 0);font-family:var(--din);min-width:132px}
+.card{position:relative}.pic{display:block;width:100%}.sel{position:absolute;right:-11px;top:-13px;width:34px;height:34px;border-radius:50%;background:#5a1428;box-shadow:inset 0 0 0 2px #fff;transition:background .3s,transform .5s var(--ease)}.sel:before{content:"";position:absolute;inset:-8px}.sel:after{content:"";position:absolute;left:12px;top:7px;width:8px;height:14px;border:solid #2b0610;border-width:0 3px 3px 0;transform:rotate(42deg) scale(0);transition:transform .4s var(--ease)}.sel[aria-checked=true]{background:#fff}.sel[aria-checked=true]:after{transform:rotate(42deg)}
+#view{border:0;padding:0;background:none;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;color:#fdf0f1;--ink:#fdf0f1;--rule:rgba(255,220,226,.35);flex-direction:column;align-items:center;justify-content:center;gap:22px}#view[open]{display:flex;animation:rise .7s var(--ease)}#view::backdrop{background:rgba(24,2,9,.93)}#view img,#view video{max-width:92vw;max-height:calc(100dvh - 130px);border-radius:10px;-webkit-touch-callout:default}#view .ctl{gap:12px}@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.96)}}
+
+/* 应用内的窗口按钮：鼠标移动时浮现，静止后隐去 */
+#win{position:fixed;z-index:60;right:14px;top:14px;display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(40,4,16,.55);backdrop-filter:blur(18px) saturate(1.4);color:#fff;transition:opacity .6s,transform .8s var(--ease)}#win.idle{opacity:0;transform:translateY(-14px)}
+#win button{width:38px;height:30px;border-radius:99px;display:grid;place-items:center;transition:background .25s}#win button:hover{background:rgba(255,255,255,.2)}#win button:last-child:hover{background:#f0603f}#win svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:1.2}
+#grab{position:fixed;z-index:55;left:0;right:206px;top:0;height:34px}
+#mute{position:fixed;z-index:58;right:16px;top:14px;width:38px;height:38px;border-radius:99px;display:grid;place-items:center;background:rgba(40,4,16,.55);backdrop-filter:blur(18px) saturate(1.4);transition:background .3s,transform .5s var(--ease)}#mute:hover{background:rgba(40,4,16,.8);transform:scale(1.07)}#mute svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#mute .b{fill:#fff}#mute .on,#mute.playing .off{display:none}#mute.playing .on{display:inline}#mute:focus-visible{outline-color:#fff}.framed #mute{right:150px}
+#tip{position:fixed;left:0;top:0;pointer-events:none;background:#fff;color:#2a0812;padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.55;white-space:pre-line;max-width:270px;z-index:40;opacity:0;transition:opacity .2s;box-shadow:0 12px 40px rgba(30,0,10,.3)}
+@media(max-width:820px){
+ .two,.wide,.spec{grid-template-columns:minmax(0,1fr)}.cast{grid-template-columns:repeat(3,minmax(0,1fr))}.fest{columns:1}
+ .cover .in{display:block}.say{padding-top:10svh}.say .big{font-size:clamp(96px,31vw,210px)}.disc{right:-22vw;top:auto;bottom:2svh;width:min(122vw,62svh);transform:scale(calc(1 + var(--p,0)*.5))}.cue{display:none}
+ .mbti{grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 24px}.mbti b{font-size:43vw}
+}
+/* 手机：更紧的留白、更大的触控区、单手可读 */
+@media(max-width:560px){
+ .scene{padding:64px 22px 84px}.scene.cover{padding:0 22px}.scene.same{padding-top:8px}.body{margin-top:34px}h2{font-size:clamp(32px,9.6vw,42px)}.lede{font-size:16px}
+ .cast{gap:26px 16px}.cast em{font-size:38px}.cast b{font-size:18px;margin-top:4px}.cast.word{grid-template-columns:repeat(2,minmax(0,1fr))}.cast.word b{font-size:28px}
+ .row{grid-template-columns:5.4em minmax(0,1fr) auto;gap:10px;padding:12px 0}.row .num{min-width:44px;font-size:18px}.lead .row:first-child .nm{font-size:22px}.lead .row:first-child .num{font-size:28px}
+ .race{height:calc(var(--rows)*50px + 70px)}.race .r{grid-template-columns:5em minmax(0,1fr);gap:10px}.race .r .b{gap:8px}.race .r .num{font-size:17px}.race .r i{height:20px}
+ .figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}.fig .v{font-size:44px}.fig .v.zh{font-size:23px}.stack{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .huge .num{font-size:96px}.huge li{font-size:21px;gap:0 14px}.tl{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px}.tl time{font-size:32px}
+ .badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}.badges li{grid-template-columns:1fr;gap:12px;align-content:start}.medal,.badges .medal{width:72px;height:72px}.badges b{font-size:21px}.badges span{font-size:14px}
+ .topics div{grid-template-columns:4.6em minmax(0,1fr) 56px;gap:12px}.topics b{font-size:min(1.9em,30px)!important}.topics i{height:10px}.topics .num{font-size:19px}
+ .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}.pair b{font-size:28px}.pair span{font-size:14px}.who li b{font-size:18px}
+ .lay{gap:4px 16px}.lay b{font-size:20px}.lay .num{font-size:26px}.seg{gap:18px}.seg button{padding:12px 0}
+ .glyph{font-size:128vw;right:-22vw}.studio .hd{gap:18px}.ctl{gap:14px}.ctl .go{padding:14px 22px;font-size:16px}.ctl .tri{width:100%}.every{order:1}.reel{gap:16px;padding-block:28px 40px}.card{width:76vw}#view .ctl{padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{.scene{min-height:0;break-inside:avoid;border-radius:0!important;margin:0!important;padding:40px 24px}.ctl,.cue,#mute{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="tip" role="tooltip"></div>
+<script id="data" type="application/json">{"year": 2026, "years": [2026], "title": "2026", "slots": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "ticks": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "names": "name", "months12": [1, 12], "modules": ["portrait", "mbti", "year", "rhythm", "people", "circles", "talks", "words", "topics", "moods", "fun", "more"], "from": "2026-01-01", "to": "2026-12-25", "sent": 15618, "recvPrivate": 13404, "recvGroup": 8988, "chars": 74255, "activeDays": 347, "talked": 16, "spokeGroups": 5, "streak": 105, "voiceCount": 237, "callSecs": 121353, "myReply": 25, "daily": {"2026-01-01": 91, "2026-01-03": 64, "2026-01-04": 3, "2026-01-05": 20, "2026-01-06": 32, "2026-01-07": 43, "2026-01-08": 19, "2026-01-09": 27, "2026-01-10": 65, "2026-01-11": 71, "2026-01-12": 79, "2026-01-13": 15, "2026-01-14": 28, "2026-01-15": 41, "2026-01-16": 37, "2026-01-17": 36, "2026-01-18": 51, "2026-01-19": 14, "2026-01-20": 77, "2026-01-21": 13, "2026-01-22": 18, "2026-01-23": 18, "2026-01-24": 47, "2026-01-25": 36, "2026-01-26": 5, "2026-01-27": 13, "2026-01-28": 96, "2026-01-29": 47, "2026-01-30": 32, "2026-01-31": 48, "2026-02-01": 43, "2026-02-02": 5, "2026-02-03": 22, "2026-02-04": 33, "2026-02-05": 18, "2026-02-06": 3, "2026-02-07": 22, "2026-02-08": 79, "2026-02-09": 31, "2026-02-11": 20, "2026-02-13": 78, "2026-02-14": 28, "2026-02-15": 33, "2026-02-16": 129, "2026-02-17": 75, "2026-02-18": 53, "2026-02-19": 9, "2026-02-20": 56, "2026-02-21": 11, "2026-02-22": 49, "2026-02-23": 10, "2026-02-24": 20, "2026-02-25": 59, "2026-02-26": 5, "2026-02-27": 22, "2026-02-28": 25, "2026-03-01": 42, "2026-03-02": 75, "2026-03-03": 49, "2026-03-04": 15, "2026-03-05": 55, "2026-03-06": 19, "2026-03-07": 7, "2026-03-08": 8, "2026-03-11": 34, "2026-03-12": 33, "2026-03-13": 30, "2026-03-14": 46, "2026-03-15": 26, "2026-03-16": 12, "2026-03-17": 31, "2026-03-18": 58, "2026-03-19": 21, "2026-03-20": 22, "2026-03-21": 42, "2026-03-22": 14, "2026-03-23": 55, "2026-03-24": 37, "2026-03-25": 6, "2026-03-26": 41, "2026-03-27": 46, "2026-03-28": 3, "2026-03-29": 12, "2026-03-30": 14, "2026-03-31": 39, "2026-04-01": 13, "2026-04-02": 11, "2026-04-03": 44, "2026-04-04": 19, "2026-04-05": 16, "2026-04-06": 25, "2026-04-07": 12, "2026-04-08": 11, "2026-04-09": 27, "2026-04-10": 36, "2026-04-11": 23, "2026-04-12": 50, "2026-04-13": 26, "2026-04-14": 14, "2026-04-15": 31, "2026-04-16": 11, "2026-04-17": 12, "2026-04-18": 58, "2026-04-19": 31, "2026-04-20": 36, "2026-04-21": 15, "2026-04-22": 44, "2026-04-23": 13, "2026-04-24": 35, "2026-04-25": 14, "2026-04-26": 66, "2026-04-27": 12, "2026-04-28": 3, "2026-04-29": 5, "2026-04-30": 21, "2026-05-01": 66, "2026-05-02": 29, "2026-05-03": 23, "2026-05-05": 16, "2026-05-06": 81, "2026-05-07": 37, "2026-05-08": 33, "2026-05-09": 34, "2026-05-10": 29, "2026-05-11": 144, "2026-05-12": 41, "2026-05-13": 28, "2026-05-14": 15, "2026-05-15": 32, "2026-05-16": 181, "2026-05-17": 24, "2026-05-18": 46, "2026-05-19": 45, "2026-05-20": 64, "2026-05-21": 56, "2026-05-22": 10, "2026-05-23": 41, "2026-05-24": 197, "2026-05-25": 37, "2026-05-26": 22, "2026-05-27": 101, "2026-05-28": 58, "2026-05-29": 4, "2026-05-30": 44, "2026-05-31": 17, "2026-06-01": 43, "2026-06-02": 50, "2026-06-03": 30, "2026-06-04": 54, "2026-06-05": 55, "2026-06-06": 40, "2026-06-07": 61, "2026-06-08": 34, "2026-06-09": 40, "2026-06-10": 82, "2026-06-11": 79, "2026-06-12": 123, "2026-06-13": 113, "2026-06-14": 25, "2026-06-15": 7, "2026-06-16": 70, "2026-06-17": 42, "2026-06-18": 3, "2026-06-19": 84, "2026-06-20": 13, "2026-06-21": 41, "2026-06-22": 30, "2026-06-23": 55, "2026-06-24": 40, "2026-06-25": 108, "2026-06-26": 101, "2026-06-27": 169, "2026-06-28": 32, "2026-06-29": 27, "2026-06-30": 31, "2026-07-01": 113, "2026-07-02": 45, "2026-07-03": 78, "2026-07-04": 124, "2026-07-05": 38, "2026-07-06": 57, "2026-07-07": 116, "2026-07-08": 120, "2026-07-09": 147, "2026-07-10": 32, "2026-07-11": 77, "2026-07-12": 58, "2026-07-13": 49, "2026-07-14": 103, "2026-07-15": 56, "2026-07-16": 62, "2026-07-17": 14, "2026-07-18": 62, "2026-07-19": 16, "2026-07-20": 51, "2026-07-21": 69, "2026-07-22": 46, "2026-07-23": 11, "2026-07-24": 98, "2026-07-25": 96, "2026-07-26": 38, "2026-07-27": 40, "2026-07-28": 35, "2026-07-29": 80, "2026-07-30": 26, "2026-07-31": 36, "2026-08-01": 13, "2026-08-02": 49, "2026-08-03": 21, "2026-08-04": 13, "2026-08-05": 44, "2026-08-06": 57, "2026-08-07": 39, "2026-08-08": 256, "2026-08-09": 62, "2026-08-10": 26, "2026-08-11": 41, "2026-08-12": 30, "2026-08-13": 40, "2026-08-14": 87, "2026-08-15": 61, "2026-08-16": 35, "2026-08-17": 14, "2026-08-19": 12, "2026-08-20": 22, "2026-08-21": 64, "2026-08-22": 57, "2026-08-23": 20, "2026-08-24": 30, "2026-08-25": 2, "2026-08-27": 42, "2026-08-28": 94, "2026-08-29": 32, "2026-08-30": 49, "2026-08-31": 12, "2026-09-02": 21, "2026-09-03": 62, "2026-09-04": 72, "2026-09-05": 57, "2026-09-06": 52, "2026-09-07": 4, "2026-09-08": 24, "2026-09-09": 15, "2026-09-10": 20, "2026-09-11": 28, "2026-09-12": 23, "2026-09-13": 47, "2026-09-14": 78, "2026-09-15": 11, "2026-09-16": 34, "2026-09-17": 22, "2026-09-18": 45, "2026-09-19": 24, "2026-09-20": 63, "2026-09-21": 47, "2026-09-22": 64, "2026-09-24": 28, "2026-09-25": 120, "2026-09-26": 161, "2026-09-27": 11, "2026-09-28": 21, "2026-09-29": 35, "2026-09-30": 43, "2026-10-01": 106, "2026-10-02": 30, "2026-10-03": 188, "2026-10-04": 95, "2026-10-05": 83, "2026-10-06": 6, "2026-10-07": 10, "2026-10-08": 18, "2026-10-09": 5, "2026-10-10": 7, "2026-10-11": 22, "2026-10-12": 19, "2026-10-13": 13, "2026-10-14": 20, "2026-10-15": 90, "2026-10-16": 93, "2026-10-17": 36, "2026-10-18": 39, "2026-10-19": 36, "2026-10-20": 14, "2026-10-21": 31, "2026-10-23": 2, "2026-10-24": 45, "2026-10-25": 59, "2026-10-26": 111, "2026-10-27": 90, "2026-10-28": 2, "2026-10-30": 26, "2026-10-31": 49, "2026-11-01": 68, "2026-11-02": 32, "2026-11-03": 57, "2026-11-04": 48, "2026-11-05": 32, "2026-11-06": 11, "2026-11-07": 70, "2026-11-08": 58, "2026-11-09": 21, "2026-11-10": 21, "2026-11-11": 87, "2026-11-12": 110, "2026-11-13": 81, "2026-11-14": 45, "2026-11-15": 34, "2026-11-16": 11, "2026-11-17": 1, "2026-11-18": 10, "2026-11-19": 41, "2026-11-20": 28, "2026-11-21": 71, "2026-11-22": 24, "2026-11-23": 10, "2026-11-24": 89, "2026-11-25": 72, "2026-11-26": 84, "2026-11-27": 25, "2026-11-28": 12, "2026-11-29": 99, "2026-11-30": 31, "2026-12-01": 71, "2026-12-02": 8, "2026-12-03": 47, "2026-12-04": 59, "2026-12-05": 45, "2026-12-06": 33, "2026-12-07": 82, "2026-12-08": 11, "2026-12-09": 50, "2026-12-10": 19, "2026-12-11": 30, "2026-12-12": 92, "2026-12-13": 25, "2026-12-14": 3, "2026-12-15": 53, "2026-12-16": 17, "2026-12-17": 32, "2026-12-18": 57, "2026-12-19": 143, "2026-12-20": 118, "2026-12-21": 49, "2026-12-22": 15, "2026-12-23": 125, "2026-12-24": 43, "2026-12-25": 127}, "grid": [[73, 53, 42, 7, 0, 0, 0, 14, 9, 61, 56, 80, 101, 79, 55, 12, 43, 122, 119, 134, 165, 221, 218, 190], [43, 27, 19, 0, 0, 0, 0, 16, 4, 41, 31, 49, 125, 124, 60, 8, 40, 61, 117, 158, 224, 226, 227, 178], [55, 21, 77, 6, 0, 0, 0, 30, 8, 55, 51, 97, 135, 95, 40, 17, 63, 101, 145, 212, 217, 263, 249, 187], [92, 23, 48, 4, 0, 0, 0, 37, 16, 71, 39, 70, 170, 61, 79, 28, 46, 107, 152, 114, 223, 266, 247, 204], [24, 57, 20, 0, 0, 0, 0, 47, 38, 161, 92, 70, 146, 95, 126, 58, 91, 97, 111, 167, 202, 280, 304, 220], [63, 72, 29, 5, 0, 0, 0, 51, 27, 119, 91, 131, 201, 176, 91, 35, 112, 159, 176, 214, 343, 304, 424, 245], [73, 88, 24, 5, 0, 0, 0, 34, 13, 75, 25, 83, 163, 43, 24, 3, 95, 100, 124, 204, 323, 301, 248, 243]], "weekday": [1854, 1778, 2124, 2097, 2406, 3068, 2291], "hours": [423, 341, 259, 27, 0, 0, 0, 229, 115, 583, 385, 580, 1041, 673, 475, 161, 490, 747, 944, 1203, 1697, 1861, 1917, 1467], "weekend": 5359, "months": [[980, 976], [722, 738], [712, 746], [603, 614], [1288, 1317], [1505, 1539], [1734, 1737], [1015, 1020], [994, 1011], [1184, 1206], [1221, 1216], [1240, 1284]], "busiest": {"day": "2026-08-08", "n": 256}, "latest": "2026-05-25T03:09", "nightCount": 1050, "kinds": [["文字", 13648], ["表情包", 919], ["图片", 626], ["语音", 237], ["链接", 81], ["通话", 73], ["戳一戳", 27], ["红包", 7]], "words": [["周末", 263], ["辛苦", 226], ["笑死", 136], ["好看", 128], ["下班", 110], ["地铁", 108], ["上头", 106], ["晚安", 104], ["数据", 94], ["离谱", 93], ["上号", 91], ["客户", 86], ["期待", 85], ["搬家", 85], ["推荐", 84]], "emojis": [["[强]", 67], ["[耶]", 65], ["😂", 51], ["🌙", 49], ["[旺柴]", 47], ["[裂开]", 40], ["[捂脸]", 38], ["[OK]", 30], ["🎂", 19], ["🎉", 12]], "avgLen": 5.4, "maxLen": 75, "textCount": 13648, "questions": 124, "exclaims": 487, "laugh": 845, "mixed": 159, "redSent": 7, "redRecv": 13, "transSent": 0, "transRecv": 0, "recalls": 84, "pats": 55, "people": [{"name": "沈知意", "sent": 4430, "recv": 4395, "total": 8825, "days": 210, "streak": 23, "myStart": 55, "myReply": 26, "theirReply": 28, "peak": 175, "peakDay": "2026-10-26", "h1": 3220, "h2": 5605, "trend": 43, "starts": 202, "months": [231, 259, 344, 506, 870, 1010, 1459, 820, 748, 941, 844, 793], "night": 4, "gap": 8}, {"name": "唐果", "sent": 1952, "recv": 2000, "total": 3952, "days": 169, "streak": 6, "myStart": 44, "myReply": 25, "theirReply": 23, "peak": 101, "peakDay": "2026-10-03", "h1": 1807, "h2": 2145, "trend": 16, "starts": 203, "months": [368, 191, 326, 148, 299, 475, 596, 229, 149, 434, 278, 459], "night": 0, "gap": 10}, {"name": "程亦然", "sent": 1847, "recv": 1886, "total": 3733, "days": 148, "streak": 8, "myStart": 52, "myReply": 26, "theirReply": 39, "peak": 93, "peakDay": "2026-12-19", "h1": 1198, "h2": 2535, "trend": 53, "starts": 158, "months": [0, 0, 0, 207, 460, 531, 602, 322, 420, 292, 376, 523], "night": 0, "gap": 6}, {"name": "妈妈", "sent": 1500, "recv": 1595, "total": 3095, "days": 136, "streak": 5, "myStart": 36, "myReply": 24, "theirReply": 85, "peak": 103, "peakDay": "2026-05-24", "h1": 1417, "h2": 1678, "trend": 16, "starts": 167, "months": [374, 322, 109, 116, 310, 186, 265, 274, 423, 113, 288, 315], "night": 0, "gap": 16}, {"name": "江晚", "sent": 878, "recv": 898, "total": 1776, "days": 102, "streak": 5, "myStart": 38, "myReply": 24, "theirReply": 36, "peak": 82, "peakDay": "2026-08-09", "h1": 893, "h2": 883, "trend": -1, "starts": 94, "months": [13, 40, 96, 106, 227, 411, 224, 117, 106, 76, 200, 160], "night": 74, "gap": 24}, {"name": "陆川", "sent": 782, "recv": 803, "total": 1585, "days": 71, "streak": 7, "myStart": 46, "myReply": 27, "theirReply": 47, "peak": 96, "peakDay": "2026-02-16", "h1": 1321, "h2": 264, "trend": -80, "starts": 74, "months": [559, 254, 357, 9, 76, 66, 47, 34, 5, 51, 26, 101], "night": 0, "gap": 29}, {"name": "老周", "sent": 615, "recv": 620, "total": 1235, "days": 90, "streak": 3, "myStart": 44, "myReply": 24, "theirReply": 58, "peak": 61, "peakDay": "2026-02-13", "h1": 693, "h2": 542, "trend": -22, "starts": 86, "months": [183, 155, 115, 69, 95, 76, 197, 33, 49, 88, 98, 77], "night": 35, "gap": 25}, {"name": "徒步搭子阿岳", "sent": 439, "recv": 460, "total": 899, "days": 52, "streak": 4, "myStart": 60, "myReply": 27, "theirReply": 77, "peak": 111, "peakDay": "2026-10-03", "h1": 331, "h2": 568, "trend": 42, "starts": 65, "months": [0, 0, 0, 22, 193, 116, 52, 82, 55, 329, 43, 7], "night": 0, "gap": 25}, {"name": "大学室友小北", "sent": 214, "recv": 249, "total": 463, "days": 35, "streak": 4, "myStart": 36, "myReply": 34, "theirReply": 100, "peak": 49, "peakDay": "2026-01-31", "h1": 462, "h2": 1, "trend": -100, "starts": 33, "months": [159, 124, 72, 21, 8, 78, 0, 1, 0, 0, 0, 0], "night": 4, "gap": 40}, {"name": "Leo", "sent": 165, "recv": 144, "total": 309, "days": 20, "streak": 2, "myStart": 70, "myReply": 24, "theirReply": 56, "peak": 40, "peakDay": "2026-08-08", "h1": 156, "h2": 153, "trend": -2, "starts": 23, "months": [41, 2, 33, 0, 44, 36, 12, 103, 7, 0, 0, 31], "night": 0, "gap": 101}], "groups": [{"name": "周末去哪儿", "sent": 871, "recv": 2454, "days": 109}, {"name": "产品设计组", "sent": 708, "recv": 2751, "days": 125}, {"name": "相亲相爱一家人", "sent": 443, "recv": 2019, "days": 91}, {"name": "404 宿舍", "sent": 301, "recv": 1021, "days": 65}, {"name": "猫猫交流会", "sent": 97, "recv": 743, "days": 43}], "highlights": {"warmest": {"name": "程亦然", "trend": 53, "h1": 1198, "h2": 2535}, "coolest": {"name": "大学室友小北", "trend": -100, "h1": 462, "h2": 1}, "nightFriend": {"name": "江晚", "night": 74, "total": 1776}, "fastest": {"name": "高中同桌", "myReply": 19}}, "dailyRecv": {"2026-01-01": 77, "2026-01-03": 56, "2026-01-04": 2, "2026-01-05": 20, "2026-01-06": 33, "2026-01-07": 31, "2026-01-08": 7, "2026-01-09": 19, "2026-01-10": 53, "2026-01-11": 77, "2026-01-12": 89, "2026-01-13": 14, "2026-01-14": 28, "2026-01-15": 34, "2026-01-16": 28, "2026-01-17": 28, "2026-01-18": 31, "2026-01-19": 12, "2026-01-20": 45, "2026-01-22": 22, "2026-01-23": 22, "2026-01-24": 34, "2026-01-25": 32, "2026-01-26": 6, "2026-01-27": 14, "2026-01-28": 64, "2026-01-29": 41, "2026-01-30": 13, "2026-01-31": 44, "2026-02-01": 23, "2026-02-02": 4, "2026-02-03": 31, "2026-02-04": 20, "2026-02-05": 18, "2026-02-06": 3, "2026-02-07": 21, "2026-02-08": 64, "2026-02-09": 42, "2026-02-11": 20, "2026-02-13": 52, "2026-02-14": 24, "2026-02-15": 24, "2026-02-16": 125, "2026-02-17": 61, "2026-02-18": 22, "2026-02-19": 9, "2026-02-20": 56, "2026-02-21": 8, "2026-02-22": 21, "2026-02-24": 3, "2026-02-25": 50, "2026-02-27": 24, "2026-02-28": 13, "2026-03-01": 31, "2026-03-02": 80, "2026-03-03": 20, "2026-03-04": 15, "2026-03-05": 44, "2026-03-06": 18, "2026-03-07": 2, "2026-03-08": 11, "2026-03-11": 16, "2026-03-12": 23, "2026-03-13": 19, "2026-03-14": 34, "2026-03-15": 12, "2026-03-16": 16, "2026-03-17": 39, "2026-03-18": 39, "2026-03-19": 22, "2026-03-20": 7, "2026-03-21": 32, "2026-03-22": 18, "2026-03-23": 47, "2026-03-24": 42, "2026-03-25": 7, "2026-03-26": 41, "2026-03-27": 48, "2026-03-28": 5, "2026-03-29": 13, "2026-03-30": 2, "2026-03-31": 43, "2026-04-01": 16, "2026-04-02": 13, "2026-04-03": 37, "2026-04-04": 20, "2026-04-05": 13, "2026-04-06": 21, "2026-04-08": 11, "2026-04-09": 38, "2026-04-10": 37, "2026-04-12": 38, "2026-04-13": 30, "2026-04-14": 7, "2026-04-15": 30, "2026-04-16": 10, "2026-04-17": 13, "2026-04-18": 46, "2026-04-19": 26, "2026-04-20": 33, "2026-04-21": 13, "2026-04-22": 35, "2026-04-23": 17, "2026-04-24": 23, "2026-04-25": 14, "2026-04-26": 37, "2026-04-27": 5, "2026-04-28": 4, "2026-04-29": 7, "2026-04-30": 20, "2026-05-01": 31, "2026-05-02": 31, "2026-05-03": 29, "2026-05-05": 4, "2026-05-06": 78, "2026-05-07": 33, "2026-05-08": 13, "2026-05-09": 29, "2026-05-10": 21, "2026-05-11": 88, "2026-05-12": 38, "2026-05-13": 19, "2026-05-14": 18, "2026-05-15": 32, "2026-05-16": 164, "2026-05-17": 20, "2026-05-18": 42, "2026-05-19": 44, "2026-05-20": 46, "2026-05-21": 56, "2026-05-22": 13, "2026-05-23": 35, "2026-05-24": 165, "2026-05-25": 39, "2026-05-26": 20, "2026-05-27": 90, "2026-05-28": 60, "2026-05-30": 46, "2026-05-31": 13, "2026-06-01": 36, "2026-06-02": 36, "2026-06-03": 28, "2026-06-04": 45, "2026-06-05": 53, "2026-06-06": 31, "2026-06-07": 64, "2026-06-08": 27, "2026-06-09": 32, "2026-06-10": 93, "2026-06-11": 48, "2026-06-12": 128, "2026-06-13": 119, "2026-06-14": 20, "2026-06-15": 9, "2026-06-16": 70, "2026-06-17": 42, "2026-06-18": 2, "2026-06-19": 57, "2026-06-20": 13, "2026-06-21": 37, "2026-06-22": 28, "2026-06-23": 66, "2026-06-24": 43, "2026-06-25": 70, "2026-06-26": 87, "2026-06-27": 168, "2026-06-28": 24, "2026-06-29": 36, "2026-06-30": 27, "2026-07-01": 109, "2026-07-02": 28, "2026-07-03": 71, "2026-07-04": 74, "2026-07-05": 30, "2026-07-06": 54, "2026-07-07": 62, "2026-07-08": 114, "2026-07-09": 132, "2026-07-10": 24, "2026-07-11": 58, "2026-07-12": 55, "2026-07-13": 44, "2026-07-14": 98, "2026-07-15": 51, "2026-07-16": 58, "2026-07-17": 13, "2026-07-18": 49, "2026-07-19": 7, "2026-07-20": 45, "2026-07-21": 70, "2026-07-22": 39, "2026-07-23": 11, "2026-07-24": 99, "2026-07-25": 79, "2026-07-26": 40, "2026-07-27": 47, "2026-07-28": 28, "2026-07-29": 88, "2026-07-30": 29, "2026-07-31": 31, "2026-08-01": 3, "2026-08-02": 45, "2026-08-03": 15, "2026-08-04": 10, "2026-08-05": 25, "2026-08-06": 63, "2026-08-07": 33, "2026-08-08": 117, "2026-08-09": 61, "2026-08-10": 17, "2026-08-11": 41, "2026-08-12": 15, "2026-08-13": 28, "2026-08-14": 88, "2026-08-15": 51, "2026-08-16": 28, "2026-08-17": 9, "2026-08-19": 10, "2026-08-20": 31, "2026-08-21": 55, "2026-08-22": 48, "2026-08-23": 12, "2026-08-24": 20, "2026-08-25": 4, "2026-08-27": 30, "2026-08-28": 83, "2026-08-29": 17, "2026-08-30": 46, "2026-08-31": 15, "2026-09-02": 8, "2026-09-03": 55, "2026-09-04": 61, "2026-09-05": 70, "2026-09-06": 40, "2026-09-08": 21, "2026-09-09": 5, "2026-09-10": 11, "2026-09-11": 6, "2026-09-12": 22, "2026-09-13": 35, "2026-09-14": 78, "2026-09-15": 12, "2026-09-16": 21, "2026-09-17": 19, "2026-09-18": 51, "2026-09-19": 15, "2026-09-20": 55, "2026-09-21": 46, "2026-09-22": 66, "2026-09-24": 21, "2026-09-25": 79, "2026-09-26": 136, "2026-09-27": 8, "2026-09-28": 11, "2026-09-29": 24, "2026-09-30": 35, "2026-10-01": 88, "2026-10-02": 25, "2026-10-03": 174, "2026-10-04": 100, "2026-10-05": 73, "2026-10-06": 9, "2026-10-07": 17, "2026-10-08": 7, "2026-10-09": 5, "2026-10-10": 4, "2026-10-11": 24, "2026-10-12": 15, "2026-10-13": 6, "2026-10-14": 12, "2026-10-15": 105, "2026-10-16": 84, "2026-10-17": 25, "2026-10-18": 35, "2026-10-19": 33, "2026-10-20": 14, "2026-10-21": 32, "2026-10-23": 3, "2026-10-24": 46, "2026-10-25": 54, "2026-10-26": 93, "2026-10-27": 78, "2026-10-30": 19, "2026-10-31": 26, "2026-11-01": 60, "2026-11-02": 28, "2026-11-03": 53, "2026-11-04": 46, "2026-11-05": 32, "2026-11-06": 4, "2026-11-07": 62, "2026-11-08": 62, "2026-11-09": 14, "2026-11-10": 16, "2026-11-11": 75, "2026-11-12": 75, "2026-11-13": 42, "2026-11-14": 36, "2026-11-15": 27, "2026-11-16": 8, "2026-11-18": 10, "2026-11-19": 49, "2026-11-20": 34, "2026-11-21": 78, "2026-11-22": 20, "2026-11-23": 4, "2026-11-24": 83, "2026-11-25": 71, "2026-11-26": 76, "2026-11-27": 23, "2026-11-28": 6, "2026-11-29": 88, "2026-11-30": 34, "2026-12-01": 74, "2026-12-02": 4, "2026-12-03": 51, "2026-12-04": 50, "2026-12-05": 30, "2026-12-06": 37, "2026-12-07": 72, "2026-12-08": 2, "2026-12-09": 44, "2026-12-10": 23, "2026-12-11": 24, "2026-12-12": 92, "2026-12-13": 29, "2026-12-14": 5, "2026-12-15": 57, "2026-12-16": 18, "2026-12-17": 34, "2026-12-18": 45, "2026-12-19": 147, "2026-12-20": 115, "2026-12-21": 59, "2026-12-22": 14, "2026-12-23": 116, "2026-12-24": 31, "2026-12-25": 111}, "portrait": {"axes": {"open": 47, "night": 51, "focus": 80, "speak": 50, "fast": 79, "media": 13}, "night": true, "open": false}, "compare": {"last": {"sent": 4538, "chars": 21678, "active": 282, "talked": 12}, "now": {"sent": 15618, "chars": 74255, "active": 347, "talked": 16}}, "surges": [{"day": "2026-05-24", "n": 197, "base": 42, "name": "妈妈", "share": 27}, {"day": "2026-08-08", "n": 256, "base": 38, "name": "周末去哪儿", "share": 48}, {"day": "2026-10-03", "n": 188, "base": 29, "name": "徒步搭子阿岳", "share": 31}], "spans": {"days": [["2026-01-01", 123, 1123], ["2026-01-03", 279, 1023], ["2026-01-04", 973, 1228], ["2026-01-05", 435, 1060], ["2026-01-06", 453, 1280], ["2026-01-07", 1030, 1135], ["2026-01-08", 262, 1082], ["2026-01-09", 661, 721], ["2026-01-10", 491, 940], ["2026-01-11", 146, 1204], ["2026-01-12", 301, 1180], ["2026-01-13", 156, 443], ["2026-01-14", 429, 1099], ["2026-01-15", 367, 926], ["2026-01-16", 513, 1060], ["2026-01-17", 409, 1058], ["2026-01-18", 308, 1267], ["2026-01-19", 500, 1064], ["2026-01-20", 496, 1097], ["2026-01-21", 273, 925], ["2026-01-22", 133, 858], ["2026-01-23", 744, 1121], ["2026-01-24", 505, 1128], ["2026-01-25", 391, 1125], ["2026-01-26", 532, 539], ["2026-01-27", 444, 960], ["2026-01-28", 245, 1250], ["2026-01-29", 624, 1108], ["2026-01-30", 121, 1122], ["2026-01-31", 344, 1237], ["2026-02-01", 276, 1067], ["2026-02-02", 158, 296], ["2026-02-03", 336, 1121], ["2026-02-04", 393, 1175], ["2026-02-05", 822, 922], ["2026-02-06", 962, 965], ["2026-02-07", 177, 1239], ["2026-02-08", 409, 1069], ["2026-02-09", 592, 1134], ["2026-02-11", 455, 494], ["2026-02-13", 439, 1122], ["2026-02-14", 840, 1094], ["2026-02-15", 533, 1065], ["2026-02-16", 252, 1168], ["2026-02-17", 120, 1285], ["2026-02-18", 392, 1145], ["2026-02-19", 697, 704], ["2026-02-20", 315, 1256], ["2026-02-21", 921, 925], ["2026-02-22", 389, 1121], ["2026-02-23", 394, 1026], ["2026-02-24", 411, 1013], ["2026-02-25", 421, 1087], ["2026-02-26", 1075, 1080], ["2026-02-27", 145, 1065], ["2026-02-28", 432, 1254], ["2026-03-01", 486, 1307], ["2026-03-02", 240, 1051], ["2026-03-03", 272, 1073], ["2026-03-04", 466, 884], ["2026-03-05", 728, 1261], ["2026-03-06", 394, 1073], ["2026-03-07", 254, 1195], ["2026-03-08", 560, 564], ["2026-03-11", 310, 1102], ["2026-03-12", 254, 1140], ["2026-03-13", 141, 1030], ["2026-03-14", 494, 1075], ["2026-03-15", 688, 1061], ["2026-03-16", 954, 1110], ["2026-03-17", 449, 1076], ["2026-03-18", 144, 1295], ["2026-03-19", 1100, 1124], ["2026-03-20", 178, 1096], ["2026-03-21", 389, 1109], ["2026-03-22", 763, 1141], ["2026-03-23", 494, 1117], ["2026-03-24", 438, 1006], ["2026-03-25", 401, 475], ["2026-03-26", 431, 1233], ["2026-03-27", 307, 1204], ["2026-03-29", 837, 955], ["2026-03-30", 513, 1052], ["2026-03-31", 257, 965], ["2026-04-01", 852, 1204], ["2026-04-02", 1078, 1089], ["2026-04-03", 365, 1126], ["2026-04-04", 133, 1009], ["2026-04-05", 166, 1090], ["2026-04-06", 389, 959], ["2026-04-07", 287, 1041], ["2026-04-08", 951, 1070], ["2026-04-09", 130, 1218], ["2026-04-10", 382, 1099], ["2026-04-11", 398, 804], ["2026-04-12", 389, 1173], ["2026-04-13", 282, 1044], ["2026-04-14", 448, 1016], ["2026-04-15", 987, 1138], ["2026-04-16", 321, 1028], ["2026-04-17", 417, 1063], ["2026-04-18", 123, 1060], ["2026-04-19", 318, 1038], ["2026-04-20", 262, 1208], ["2026-04-21", 528, 1028], ["2026-04-22", 857, 1317], ["2026-04-23", 926, 937], ["2026-04-24", 268, 1325], ["2026-04-25", 367, 367], ["2026-04-26", 371, 1069], ["2026-04-27", 810, 1026], ["2026-04-28", 1013, 1014], ["2026-04-29", 454, 467], ["2026-04-30", 698, 992], ["2026-05-01", 238, 1026], ["2026-05-02", 273, 725], ["2026-05-03", 876, 984], ["2026-05-05", 474, 1075], ["2026-05-06", 424, 1314], ["2026-05-07", 122, 1022], ["2026-05-08", 275, 1227], ["2026-05-09", 179, 997], ["2026-05-10", 758, 961], ["2026-05-11", 251, 1119], ["2026-05-12", 424, 1317], ["2026-05-13", 258, 978], ["2026-05-14", 835, 1054], ["2026-05-15", 235, 1242], ["2026-05-16", 178, 1297], ["2026-05-17", 259, 1223], ["2026-05-18", 346, 1269], ["2026-05-19", 827, 1258], ["2026-05-20", 172, 1021], ["2026-05-21", 315, 1126], ["2026-05-22", 497, 526], ["2026-05-23", 268, 1243], ["2026-05-24", 130, 1329], ["2026-05-25", 202, 205], ["2026-05-26", 247, 1160], ["2026-05-27", 364, 1123], ["2026-05-28", 299, 1052], ["2026-05-29", 796, 1160], ["2026-05-30", 213, 1016], ["2026-05-31", 266, 1005], ["2026-06-01", 284, 1265], ["2026-06-02", 423, 1263], ["2026-06-03", 243, 1189], ["2026-06-04", 282, 1075], ["2026-06-05", 298, 1129], ["2026-06-06", 458, 1069], ["2026-06-07", 246, 1272], ["2026-06-09", 483, 1320], ["2026-06-10", 247, 1164], ["2026-06-11", 247, 1063], ["2026-06-12", 156, 1294], ["2026-06-13", 135, 987], ["2026-06-14", 487, 1132], ["2026-06-15", 675, 1056], ["2026-06-16", 338, 1159], ["2026-06-17", 308, 1218], ["2026-06-19", 147, 1137], ["2026-06-20", 148, 1078], ["2026-06-21", 411, 1107], ["2026-06-22", 249, 994], ["2026-06-23", 423, 1209], ["2026-06-24", 331, 1119], ["2026-06-25", 455, 1279], ["2026-06-26", 232, 1296], ["2026-06-27", 194, 1170], ["2026-06-28", 297, 1211], ["2026-06-29", 435, 1086], ["2026-06-30", 274, 1133], ["2026-07-01", 132, 1162], ["2026-07-02", 264, 1260], ["2026-07-03", 372, 1160], ["2026-07-04", 429, 1224], ["2026-07-05", 435, 1093], ["2026-07-06", 281, 1315], ["2026-07-07", 394, 1049], ["2026-07-08", 159, 1157], ["2026-07-09", 132, 1091], ["2026-07-10", 860, 1080], ["2026-07-11", 207, 1143], ["2026-07-12", 362, 1223], ["2026-07-13", 722, 1072], ["2026-07-14", 467, 1179], ["2026-07-15", 382, 1129], ["2026-07-16", 557, 1190], ["2026-07-17", 456, 1249], ["2026-07-18", 275, 1079], ["2026-07-19", 443, 1045], ["2026-07-20", 278, 1143], ["2026-07-21", 283, 1283], ["2026-07-22", 287, 1006], ["2026-07-23", 902, 1274], ["2026-07-24", 258, 1176], ["2026-07-25", 137, 1118], ["2026-07-26", 156, 1058], ["2026-07-27", 294, 1162], ["2026-07-28", 246, 1311], ["2026-07-29", 491, 1015], ["2026-07-30", 253, 808], ["2026-07-31", 800, 1052], ["2026-08-01", 336, 1013], ["2026-08-02", 174, 1051], ["2026-08-03", 519, 1022], ["2026-08-04", 1014, 1132], ["2026-08-05", 290, 1325], ["2026-08-06", 265, 1041], ["2026-08-07", 945, 1142], ["2026-08-08", 216, 1304], ["2026-08-09", 474, 1309], ["2026-08-10", 526, 1016], ["2026-08-11", 778, 965], ["2026-08-12", 419, 1018], ["2026-08-13", 475, 1065], ["2026-08-14", 280, 1048], ["2026-08-15", 475, 1147], ["2026-08-16", 248, 968], ["2026-08-17", 385, 473], ["2026-08-19", 531, 1030], ["2026-08-20", 300, 939], ["2026-08-21", 468, 1091], ["2026-08-22", 291, 1102], ["2026-08-23", 175, 844], ["2026-08-24", 242, 1031], ["2026-08-25", 485, 487], ["2026-08-27", 449, 1072], ["2026-08-28", 189, 1120], ["2026-08-29", 505, 1070], ["2026-08-30", 172, 1129], ["2026-08-31", 727, 964], ["2026-09-02", 510, 1314], ["2026-09-03", 409, 1081], ["2026-09-04", 366, 1189], ["2026-09-05", 425, 1296], ["2026-09-06", 494, 1113], ["2026-09-07", 788, 996], ["2026-09-08", 476, 1141], ["2026-09-09", 422, 947], ["2026-09-10", 291, 751], ["2026-09-11", 272, 1066], ["2026-09-12", 806, 1108], ["2026-09-13", 277, 1063], ["2026-09-14", 288, 1137], ["2026-09-15", 342, 694], ["2026-09-16", 475, 1313], ["2026-09-17", 467, 1304], ["2026-09-18", 273, 1027], ["2026-09-19", 177, 1120], ["2026-09-20", 853, 1014], ["2026-09-21", 841, 1130], ["2026-09-22", 318, 1111], ["2026-09-24", 730, 1229], ["2026-09-25", 389, 1257], ["2026-09-26", 286, 1087], ["2026-09-27", 432, 1266], ["2026-09-28", 390, 1146], ["2026-09-29", 537, 1045], ["2026-09-30", 679, 1158], ["2026-10-01", 229, 1219], ["2026-10-02", 961, 1056], ["2026-10-03", 327, 1282], ["2026-10-04", 237, 1138], ["2026-10-05", 343, 1128], ["2026-10-06", 462, 469], ["2026-10-07", 455, 924], ["2026-10-08", 410, 1013], ["2026-10-09", 709, 820], ["2026-10-10", 301, 1040], ["2026-10-11", 243, 982], ["2026-10-12", 383, 975], ["2026-10-13", 922, 1084], ["2026-10-14", 378, 1288], ["2026-10-15", 198, 1090], ["2026-10-16", 218, 1256], ["2026-10-17", 246, 1142], ["2026-10-18", 342, 1139], ["2026-10-19", 355, 1061], ["2026-10-20", 776, 1116], ["2026-10-21", 289, 1014], ["2026-10-23", 1030, 1031], ["2026-10-24", 518, 1181], ["2026-10-25", 273, 1173], ["2026-10-26", 404, 1138], ["2026-10-27", 197, 1138], ["2026-10-28", 818, 818], ["2026-10-30", 676, 1018], ["2026-10-31", 286, 1191], ["2026-11-01", 422, 1170], ["2026-11-02", 277, 1142], ["2026-11-03", 440, 1065], ["2026-11-04", 137, 970], ["2026-11-05", 592, 1127], ["2026-11-06", 981, 1291], ["2026-11-07", 616, 1236], ["2026-11-08", 863, 995], ["2026-11-09", 166, 783], ["2026-11-10", 449, 1328], ["2026-11-11", 143, 1163], ["2026-11-12", 244, 1209], ["2026-11-13", 276, 1148], ["2026-11-14", 463, 1325], ["2026-11-15", 433, 1285], ["2026-11-16", 298, 310], ["2026-11-17", 515, 515], ["2026-11-18", 371, 671], ["2026-11-19", 1064, 1252], ["2026-11-20", 149, 1035], ["2026-11-21", 395, 1315], ["2026-11-22", 260, 1113], ["2026-11-23", 317, 1041], ["2026-11-24", 363, 1123], ["2026-11-25", 400, 1264], ["2026-11-26", 166, 1078], ["2026-11-27", 438, 1230], ["2026-11-29", 166, 1151], ["2026-11-30", 393, 1040], ["2026-12-01", 685, 1190], ["2026-12-02", 727, 727], ["2026-12-03", 842, 1125], ["2026-12-04", 266, 1130], ["2026-12-05", 291, 1228], ["2026-12-06", 424, 1089], ["2026-12-07", 166, 1203], ["2026-12-08", 252, 1278], ["2026-12-09", 274, 1190], ["2026-12-10", 287, 1105], ["2026-12-11", 383, 1144], ["2026-12-12", 355, 1144], ["2026-12-13", 919, 1095], ["2026-12-14", 1061, 1062], ["2026-12-15", 437, 1045], ["2026-12-16", 448, 970], ["2026-12-17", 454, 872], ["2026-12-18", 244, 1236], ["2026-12-19", 242, 1063], ["2026-12-20", 420, 1192], ["2026-12-21", 471, 1128], ["2026-12-22", 425, 694], ["2026-12-23", 180, 1252], ["2026-12-24", 241, 1020], ["2026-12-25", 128, 1134]], "first": 383, "last": 1107, "firstMid": [260, 491], "lastMid": [1028, 1189]}, "compass": [{"name": "沈知意", "sent": 4430, "recv": 4395, "total": 8825, "myStart": 55, "starts": 202, "days": 210}, {"name": "唐果", "sent": 1952, "recv": 2000, "total": 3952, "myStart": 44, "starts": 203, "days": 169}, {"name": "程亦然", "sent": 1847, "recv": 1886, "total": 3733, "myStart": 52, "starts": 158, "days": 148}, {"name": "妈妈", "sent": 1500, "recv": 1595, "total": 3095, "myStart": 36, "starts": 167, "days": 136}, {"name": "江晚", "sent": 878, "recv": 898, "total": 1776, "myStart": 38, "starts": 94, "days": 102}, {"name": "陆川", "sent": 782, "recv": 803, "total": 1585, "myStart": 46, "starts": 74, "days": 71}, {"name": "老周", "sent": 615, "recv": 620, "total": 1235, "myStart": 44, "starts": 86, "days": 90}, {"name": "徒步搭子阿岳", "sent": 439, "recv": 460, "total": 899, "myStart": 60, "starts": 65, "days": 52}, {"name": "大学室友小北", "sent": 214, "recv": 249, "total": 463, "myStart": 36, "starts": 33, "days": 35}, {"name": "Leo", "sent": 165, "recv": 144, "total": 309, "myStart": 70, "starts": 23, "days": 20}, {"name": "宠物医院小林", "sent": 134, "recv": 118, "total": 252, "myStart": 58, "starts": 12, "days": 11}, {"name": "高中同桌", "sent": 88, "recv": 71, "total": 159, "myStart": 75, "starts": 12, "days": 14}, {"name": "表妹", "sent": 72, "recv": 79, "total": 151, "myStart": 31, "starts": 16, "days": 16}, {"name": "爸爸", "sent": 70, "recv": 77, "total": 147, "myStart": 31, "starts": 13, "days": 12}], "circles": {"mutual": 15, "effective": 7.7, "layers": [{"people": 5, "share": 80.4}, {"people": 4, "share": 15.7}, {"people": 5, "share": 3.8}, {"people": 1, "share": 0.1}], "top": [[1, 33], [3, 62], [5, 80], [10, 97]]}, "arrivals": {"freshCount": 4, "since": "2025-01-01", "fresh": [{"name": "沈知意", "day": "2026-01-01", "n": 8825}, {"name": "程亦然", "day": "2026-04-04", "n": 3733}, {"name": "徒步搭子阿岳", "day": "2026-04-06", "n": 899}, {"name": "宠物医院小林", "day": "2026-11-01", "n": 252}], "back": [{"name": "高中同桌", "days": 225, "day": "2026-10-03", "n": 41}, {"name": "表妹", "days": 113, "day": "2026-06-22", "n": 61}, {"name": "Leo", "days": 101, "day": "2026-12-12", "n": 31}, {"name": "大学室友小北", "days": 92, "day": "2026-01-01", "n": 159}], "quiet": [{"name": "大学室友小北", "days": 139, "day": "2026-08-08", "n": 463}]}, "sessions": {"count": 1643, "single": 14, "median": 12, "sizes": [188, 1062, 339, 50, 4], "myOpen": 48, "myClose": 48, "longest": {"name": "沈知意", "start": "2026-06-13T19:18", "secs": 7854, "n": 157}, "densest": {"name": "沈知意", "start": "2026-06-13T19:18", "secs": 7854, "n": 157}}, "calls": {"people": [{"name": "沈知意", "secs": 47255, "n": 52}, {"name": "唐果", "secs": 21044, "n": 16}, {"name": "妈妈", "secs": 12667, "n": 28}, {"name": "程亦然", "secs": 11675, "n": 15}, {"name": "江晚", "secs": 11335, "n": 6}, {"name": "老周", "secs": 6649, "n": 8}], "longest": {"name": "江晚", "secs": 8408, "day": "2026-10-04"}}, "replies": {"mine": [7080, 1679, 83, 77, 72], "theirs": [5822, 2666, 350, 65, 80], "myMedian": 25, "theirMedian": 37, "byHour": [25, 22, 25, 32, null, null, null, 26, 25, 25, 28, 28, 26, 23, 28, 23, 24, 28, 26, 26, 24, 26, 26, 25]}, "phrases": [{"name": "辛苦了", "n": 226, "to": "沈知意", "toN": 72}, {"name": "谢谢", "n": 185, "to": "沈知意", "toN": 53}, {"name": "晚安", "n": 104, "to": "沈知意", "toN": 79}, {"name": "好累", "n": 33, "to": "程亦然", "toN": 20}, {"name": "恭喜", "n": 21, "to": "唐果", "toN": 4}, {"name": "生日快乐", "n": 19, "to": "沈知意", "toN": 6}], "monthWords": [[["抽奖", 13], ["年会", 16], ["阳光普照", 15]], [["新年快乐", 25], ["万事", 15], ["太不容易", 13]], [["樱花", 12], ["整条路", 12], ["offer", 10]], [["徒步", 25], ["路线", 13], ["山里", 13]], [["搬家", 57], ["暖房", 25], ["人生", 25]], [["毕业", 23], ["墙上", 23], ["粉色", 18]], [["台风", 28], ["空调", 27], ["师傅", 27]], [["生日礼物", 17], ["生日快乐", 16], ["酒店", 13]], [["月饼", 36], ["礼盒", 19], ["勇士", 14]], [["新疆", 23], ["喀纳斯", 21], ["照片", 24]], [["生病", 23], ["秋裤", 21], ["宠物医院", 21]], [["总结", 18], ["发生", 23], ["年终", 16]]], "moments": [{"type": "first", "at": "2026-01-01T07:03", "name": "妈妈"}, {"type": "silent", "at": "2026-03-09", "n": 2}, {"type": "latest", "at": "2026-05-25T03:09", "name": "江晚"}, {"type": "marathon", "at": "2026-06-13T19:18", "name": "沈知意", "n": 157, "secs": 7854}, {"type": "busiest", "at": "2026-08-08", "n": 256}, {"type": "widest", "at": "2026-08-08", "n": 9}, {"type": "call", "at": "2026-10-04", "name": "江晚", "secs": 8408}], "topics": {"rank": [["吃喝", 679, 29.0], ["工作", 305, 13.0], ["出行", 233, 9.9], ["购物", 224, 9.6], ["健康", 210, 9.0], ["娱乐", 184, 7.8], ["情感", 175, 7.5], ["天气", 134, 5.7], ["家里", 132, 5.6], ["学习", 68, 2.9]], "months": [{"吃喝": 66, "工作": 39, "天气": 3, "情感": 4, "健康": 11, "出行": 8, "购物": 11, "娱乐": 12, "家里": 3, "学习": 1}, {"吃喝": 28, "情感": 12, "家里": 5, "天气": 6, "出行": 13, "购物": 9, "娱乐": 15, "工作": 23, "健康": 18}, {"学习": 3, "天气": 5, "购物": 9, "吃喝": 39, "娱乐": 14, "情感": 10, "工作": 32, "出行": 14, "健康": 3, "家里": 2}, {"情感": 10, "工作": 9, "天气": 15, "吃喝": 30, "家里": 1, "出行": 19, "娱乐": 7, "健康": 7, "学习": 1, "购物": 6}, {"吃喝": 64, "购物": 24, "娱乐": 17, "健康": 18, "家里": 43, "工作": 33, "情感": 19, "出行": 15, "天气": 4}, {"吃喝": 84, "出行": 15, "工作": 26, "购物": 18, "情感": 19, "娱乐": 23, "天气": 25, "学习": 36, "健康": 11, "家里": 5}, {"健康": 23, "吃喝": 89, "情感": 21, "工作": 37, "购物": 43, "天气": 33, "家里": 24, "出行": 22, "娱乐": 17, "学习": 7}, {"工作": 23, "健康": 31, "购物": 28, "情感": 12, "吃喝": 35, "家里": 5, "出行": 23, "娱乐": 18, "学习": 3, "天气": 5}, {"吃喝": 90, "天气": 2, "娱乐": 10, "出行": 8, "购物": 19, "健康": 15, "工作": 26, "学习": 1, "情感": 9, "家里": 9}, {"健康": 27, "工作": 9, "吃喝": 44, "家里": 14, "出行": 72, "娱乐": 26, "天气": 2, "学习": 6, "情感": 11, "购物": 11}, {"天气": 31, "家里": 17, "工作": 18, "出行": 14, "购物": 23, "吃喝": 49, "健康": 25, "情感": 20, "娱乐": 13, "学习": 7}, {"吃喝": 61, "情感": 28, "娱乐": 12, "购物": 23, "健康": 21, "天气": 3, "出行": 10, "工作": 30, "学习": 3, "家里": 4}], "friends": [{"name": "沈知意", "topic": "吃喝", "share": 38}, {"name": "程亦然", "topic": "工作", "share": 32}, {"name": "妈妈", "topic": "吃喝", "share": 38}, {"name": "唐果", "topic": "吃喝", "share": 30}, {"name": "江晚", "topic": "学习", "share": 28}, {"name": "陆川", "topic": "工作", "share": 45}, {"name": "徒步搭子阿岳", "topic": "健康", "share": 48}, {"name": "老周", "topic": "娱乐", "share": 49}]}, "moods": {"rank": [["开心", 1226, 65.3], ["温柔", 457, 24.3], ["难过", 132, 7.0], ["焦虑", 25, 1.3], ["期待", 23, 1.2], ["疲惫", 15, 0.8]], "bright": 91, "months": [92, 96, 95, 90, 91, 90, 90, 94, 94, 91, 86, 86], "hours": [81, 91, 85, null, null, null, null, 93, 100, 97, 88, 85, 93, 93, 67, 89, 78, 94, 92, 94, 95, 91, 92, 90], "friends": [{"name": "老周", "joy": 26.8}, {"name": "Leo", "joy": 22.8}, {"name": "大学室友小北", "joy": 22.3}, {"name": "唐果", "joy": 21.9}, {"name": "表妹", "joy": 21.0}, {"name": "徒步搭子阿岳", "joy": 20.3}, {"name": "沈知意", "joy": 20.1}, {"name": "江晚", "joy": 18.9}]}, "mbti": {"type": "ISFJ", "name": "温柔备忘录", "axes": [["E", "I", 45], ["N", "S", 38], ["F", "T", 64], ["J", "P", 69]]}, "monthCompany": [{"name": "陆川", "n": 559, "share": 29}, {"name": "妈妈", "n": 322, "share": 22}, {"name": "陆川", "n": 357, "share": 24}, {"name": "沈知意", "n": 506, "share": 42}, {"name": "沈知意", "n": 870, "share": 33}, {"name": "沈知意", "n": 1010, "share": 33}, {"name": "沈知意", "n": 1459, "share": 42}, {"name": "沈知意", "n": 820, "share": 40}, {"name": "沈知意", "n": 748, "share": 37}, {"name": "沈知意", "n": 941, "share": 39}, {"name": "沈知意", "n": 844, "share": 35}, {"name": "沈知意", "n": 793, "share": 31}], "hourCompany": [{"name": "沈知意", "n": 372, "share": 42}, {"name": "江晚", "n": 422, "share": 63}, {"name": "江晚", "n": 510, "share": 95}, {"name": "江晚", "n": 54, "share": 100}, null, null, null, {"name": "妈妈", "n": 470, "share": 100}, {"name": "徒步搭子阿岳", "n": 153, "share": 63}, {"name": "程亦然", "n": 653, "share": 95}, {"name": "程亦然", "n": 479, "share": 64}, {"name": "程亦然", "n": 402, "share": 60}, {"name": "唐果", "n": 655, "share": 39}, {"name": "唐果", "n": 780, "share": 84}, {"name": "程亦然", "n": 644, "share": 69}, {"name": "陆川", "n": 164, "share": 52}, {"name": "程亦然", "n": 562, "share": 57}, {"name": "程亦然", "n": 754, "share": 72}, {"name": "唐果", "n": 649, "share": 47}, {"name": "沈知意", "n": 1513, "share": 64}, {"name": "沈知意", "n": 1642, "share": 58}, {"name": "沈知意", "n": 1637, "share": 53}, {"name": "沈知意", "n": 1717, "share": 53}, {"name": "沈知意", "n": 1944, "share": 67}], "holidays": [{"festival": "元旦", "day": "2026-01-01", "name": "陆川", "n": 28, "people": 5}, {"festival": "情人节", "day": "2026-02-14", "name": "妈妈", "n": 13, "people": 2}, {"festival": "除夕", "day": "2026-02-16", "name": "陆川", "n": 44, "people": 6}, {"festival": "春节", "day": "2026-02-17", "name": "沈知意", "n": 17, "people": 7}, {"festival": "劳动节", "day": "2026-05-01", "name": "徒步搭子阿岳", "n": 25, "people": 3}, {"festival": "儿童节", "day": "2026-06-01", "name": "沈知意", "n": 14, "people": 3}, {"festival": "端午", "day": "2026-06-19", "name": "妈妈", "n": 32, "people": 4}, {"festival": "七夕", "day": "2026-08-19", "name": "唐果", "n": 8, "people": 2}, {"festival": "中秋", "day": "2026-09-25", "name": "程亦然", "n": 43, "people": 5}, {"festival": "国庆", "day": "2026-10-01", "name": "沈知意", "n": 24, "people": 7}, {"festival": "平安夜", "day": "2026-12-24", "name": "唐果", "n": 29, "people": 3}], "burst": {"n": 55, "name": "沈知意", "at": "2026-12-01T19:20"}, "unison": {"total": 20, "name": "沈知意", "n": 8}, "lastWord": {"mine": {"name": "宠物医院小林", "rate": 70}, "theirs": {"name": "表妹", "rate": 63}}, "hanzi": {"char": "聊", "n": 288, "next": ["辛", "苦", "边", "快", "近"]}, "friendWords": [{"name": "沈知意", "words": [["晚安", 64], ["太顺", 23], ["上号", 36]]}, {"name": "唐果", "words": [["尺码", 23], ["道理", 22], ["外套", 22]]}, {"name": "程亦然", "words": [["数据", 42], ["客户", 37], ["会议室", 21]]}, {"name": "妈妈", "words": [["真棒", 34], ["图标", 34], ["现行", 30]]}, {"name": "江晚", "words": [["结尾", 21], ["摄影课", 16], ["学会", 15]]}, {"name": "陆川", "words": [["deadline", 14], ["抽奖", 5], ["第三版", 8]]}], "nameWords": ["周末", "宠物医院", "徒步"], "short": {"表妹": ["表妹", "BM"], "周末去哪儿": ["周末去哪", "ZMQN"], "程亦然": ["程亦然", "CYR"], "宋老师": ["宋老师", "SLS"], "相亲相爱一家人": ["相亲相爱", "XQXA"], "江晚": ["江晚", "JW"], "猫猫交流会": ["猫猫交流", "MMJL"], "唐果": ["唐果", "TG"], "房东刘姐": ["房东刘姐", "FDLJ"], "宠物医院小林": ["宠物医院", "CWYY"], "高中同桌": ["高中同桌", "GZTZ"], "陆川": ["陆川", "LC"], "产品设计组": ["产品设计", "CPSJ"], "徒步搭子阿岳": ["徒步搭子", "TBDZ"], "沈知意": ["沈知意", "SZY"], "爸爸": ["爸爸", "BB"], "老周": ["老周", "LZ"], "Leo": ["Leo", "LEO"], "妈妈": ["妈妈", "MM"], "大学室友小北": ["大学室友", "DXSY"], "404 宿舍": ["404", "404"]}, "badges": [{"title": "夜航员", "line": "凌晨还醒着，说了 1,050 句话", "name": null}, {"title": "早鸟", "line": "42 个清晨，8 点前就开口", "name": null}, {"title": "全勤", "line": "347 天，几乎从不缺席", "name": null}, {"title": "秒回", "line": "79% 的回复不到一分钟", "name": null}, {"title": "长情", "line": "和{name}连续聊了 23 天", "name": "沈知意"}, {"title": "电话粥", "line": "和{name}一口气聊了 2.3 小时", "name": "江晚"}, {"title": "手速", "line": "十分钟，和{name}往来 55 条", "name": "沈知意"}, {"title": "开心果", "line": "哈哈哈了 845 次", "name": null}, {"title": "表情帝", "line": "甩出 919 个表情包", "name": null}, {"title": "好声音", "line": "按住说话 237 次", "name": null}, {"title": "默契", "line": "和{name}异口同声 8 次", "name": "沈知意"}, {"title": "后悔药", "line": "撤回了 84 句话", "name": null}]}</script>
+<script>
+/* 报告组件库 Kit：纯函数，输入数据、输出 SVG / HTML 字符串，不依赖任何外部库。
+   SVG 组件第一个参数都是可用宽度 w，由 Kit.mount 在尺寸变化时重绘，因此文字不会被缩放。 */
+const Kit=(()=>{
+const WD=['周一','周二','周三','周四','周五','周六','周日'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nn=x=>Number(x).toLocaleString('zh-CN');
+const C=x=>x>=1e8?(x/1e8).toFixed(1)+'亿':x>=1e4?(x/1e4).toFixed(x>=1e5?0:1)+'万':nn(x);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+let many=false;/* 跨多年时，日期带上年份 */
+const md=s=>{const[y,m,d]=s.slice(0,10).split('-');return`${many?`${y} 年 `:''}${+m} 月 ${+d} 日`};
+const dur=s=>s==null?'—':s<60?Math.round(s)+' 秒':s<3600?Math.round(s/60)+' 分钟':(s/3600).toFixed(1)+' 小时';
+const clock=m=>{m=(Math.round(m)+300)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const tip=t=>`data-tip="${esc(t)}"`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const yearDays=y=>{const r=[];for(let d=new Date(y,0,1);d.getFullYear()==y;d.setDate(d.getDate()+1))r.push(iso(d));return r};
+const allDays=D=>D.years.flatMap(yearDays);
+/* 把每天归并成最多 366 格（多年时一格是几天的日均），声纹、天际线与点阵共用 */
+function fold(D){const days=allDays(D),k=Math.ceil(days.length/366),r=[];for(let i=0;i<days.length;i+=k){const d=days.slice(i,i+k),avg=o=>d.reduce((s,x)=>s+(o[x]||0),0)/d.length;r.push({day:d[0],last:d.at(-1),said:avg(D.daily),heard:avg(D.dailyRecv)})}return r}
+const setup=D=>{many=D.years.length>1};
+const svg=(w,h,label,body)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const T=(x,y,s,a='start',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${esc(s)}</text>`;
+const L=(x1,y1,x2,y2,v='grid',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${v})" ${o}/>`;
+const DASH='stroke-width="1.5" stroke-dasharray="6 4"';
+function ticks(max){for(let s=max<4?.1:1;;s*=10)for(const k of[1,2,5])if(max/(k*s)<=4){const t=[];for(let v=0;v<=Math.ceil(max/(k*s))*k*s;v+=k*s)t.push(v);return t}}
+const level=(v,q)=>!v?0:1+q.filter(x=>v>x).length;
+const bar=(x,y,w,h,c,i=0)=>{const r=Math.min(4,h,w/2);return h<=0?'':`<path class="gy" style="--i:${i}" fill="var(--${c})" d="M${x} ${y+h}V${y+r}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}V${y+h}z"/>`};
+/* 单调三次插值：曲线不会冲出数据范围 */
+function curve(p){
+ const n=p.length;if(n<2)return n?`M${p[0]}`:'';const d=[],m=[];
+ for(let i=0;i<n-1;i++)d.push((p[i+1][1]-p[i][1])/(p[i+1][0]-p[i][0]));
+ for(let i=0;i<n;i++)m.push(!i?d[0]:i==n-1?d[n-2]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
+ let s=`M${p[0]}`;for(let i=0;i<n-1;i++){const h=(p[i+1][0]-p[i][0])/3;s+=`C${p[i][0]+h} ${p[i][1]+m[i]*h} ${p[i+1][0]-h} ${p[i+1][1]-m[i+1]*h} ${p[i+1]}`}return s}
+const smooth=(a,k=3)=>a.map((_,i)=>{const s=a.slice(Math.max(0,i-k),i+k+1);return s.reduce((x,y)=>x+y,0)/s.length});
+
+/* 年度声纹：一圈是一年，向外是我说，向内是我听（长度取平方根）；time 让它像呼吸一样起伏 */
+function disc(cv,D,{size,ratio=1,progress=1,hot=-1,ink='#fdf0f1',said='#f0603f',heard='#f3cfc4',time=0,labels=true,inner=1}={}){
+ const days=fold(D),n=days.length,g=cv.getContext('2d'),R=size/2;
+ const mx=Math.max(1,...days.map(d=>d.said)),mr=Math.max(1,...days.map(d=>d.heard));
+ const top=Math.sqrt(Math.max(mx,mr)),base=R*.62,out=R*.36,inn=R*.27*inner;
+ g.save();g.scale(ratio,ratio);g.translate(R,R);g.lineCap='round';g.lineWidth=Math.max(1.2,base*2*Math.PI/n*.46);
+ const seg=(a,r1,r2,c,o)=>{g.globalAlpha=o;g.strokeStyle=c;g.beginPath();g.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);g.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);g.stroke()};
+ days.forEach((d,i)=>{const a=i/n*2*Math.PI-Math.PI/2,k=Math.min(1,Math.max(0,progress*1.6-i/n*.6)),o=hot<0||hot==i?1:.38;
+  const w=time?1+.1*Math.sin(time*1.5-i/n*Math.PI*12)*Math.sin(time*.6+i/n*Math.PI*4):1,s=Math.sqrt(d.said)/top*out*k*w,r=Math.sqrt(d.heard)/top*inn*k*w;
+  if(s)seg(a,base+3,base+3+s,said,o);if(r)seg(a,base-3,base-3-r,heard,o*.8);
+  if(!s&&!r)seg(a,base,base+.1,ink,d.last<D.from||d.day>D.to?.16:.4)});
+ g.globalAlpha=.75;g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.font=`${Math.max(11,R*.034)}px Bahnschrift,"DIN Alternate",sans-serif`;
+ if(labels)for(const[t,f]of many?D.years.map((y,i)=>[y,i/D.years.length]):[...Array(12)].map((_,m)=>[m+1,days.findIndex(d=>d.day.endsWith(`-${String(m+1).padStart(2,'0')}-01`))/n])){const a=f*2*Math.PI-Math.PI/2;g.fillText(t,Math.cos(a)*R*.285,Math.sin(a)*R*.285)}
+ g.restore()}
+
+/* 起伏：7 日平均面积 + 突增标注，悬停显示当天真实值 */
+function wave(w,D){
+ const days=allDays(D).filter(d=>d>=D.from&&d<=D.to),s=days.map(d=>D.daily[d]||0),r=days.map(d=>D.dailyRecv[d]||0);
+ const H=340,l=44,t=54,b=30,wd=many?14:3,ss=smooth(s,wd),rr=smooth(r,wd),tk=ticks(Math.max(1,...ss,...rr)),mx=tk.at(-1);
+ const x=i=>l+(w-l-8)*(days.length<2?0:i/(days.length-1)),y=v=>t+(H-t-b)*(1-v/mx);
+ let g=tk.map(v=>L(l,y(v),w,y(v),v?'grid':'rule')+T(l-10,y(v)+4,C(v),'end','n')).join('');
+ const ps=curve(ss.map((v,i)=>[x(i),y(v)])),pr=curve(rr.map((v,i)=>[x(i),y(v)]));
+ g+=`<path d="${ps}L${x(days.length-1)} ${y(0)}L${x(0)} ${y(0)}Z" fill="var(--s1)" opacity=".14" class="fd"/><path class="ln" pathLength="1" d="${pr}" fill="none" stroke="var(--s2)" stroke-width="2"/><path class="ln" pathLength="1" d="${ps}" fill="none" stroke="var(--s1)" stroke-width="3"/>`;
+ let tags='';g+='<g class="fd">';const ends=[-1e9,-1e9,-1e9];(w<560?[...D.surges].sort((a,b)=>b.n-a.n).slice(0,1):D.surges).forEach(e=>{const i=days.indexOf(e.day),px=x(i),right=px>w-140,x0=right?px-140:px;let row=ends.findIndex(v=>v<x0);if(row<0)row=2;ends[row]=x0+140;const ty=12+row*17;
+  g+=L(px,ty+6,px,y(ss[i])-7,'faint')+`<circle cx="${px}" cy="${y(ss[i])}" r="5" fill="var(--s1)" stroke="var(--page)" stroke-width="2"/>`;tags+=T(px,ty,`${md(e.day)} ${nn(e.n)} 条`,right?'end':'start','st halo')});g+=tags+'</g>';
+ days.forEach((d,i)=>{if(many?d.endsWith('-01-01')||!i&&d<`${D.years[0]}-10`:d.endsWith('-01')&&(w>560||+d.slice(5,7)%2))g+=T(x(i),H-6,many?d.slice(0,4):+d.slice(5,7)+'月')});
+ const hop=Math.ceil(days.length/500),bw=(w-l)/days.length*hop;days.forEach((d,i)=>i%hop||(g+=`<g ${tip(`${md(d)}\n说 ${nn(s[i])}\n听 ${nn(r[i])}`)}><rect class="hit" x="${x(i)-bw/2}" y="${t}" width="${bw}" height="${H-t-b}"/><line class="x" x1="${x(i)}" x2="${x(i)}" y1="${t}" y2="${H-b}" stroke="var(--faint)"/></g>`));
+ return svg(w,H,'每日消息走势',g)}
+
+const calendar=(w,D)=>D.years.map(y=>many?`<h4 class="num">${y}</h4>`+yearGrid(w,D,y):yearGrid(w,D,y)).join('');
+function yearGrid(w,D,Y){
+ if(w<600){/* 手机：一行一个月 */
+  const l=30,c=(w-l)/31,h=Math.max(17,c*1.5),v=Object.values(D.daily).sort((a,b)=>a-b),q=[.2,.4,.6,.8].map(p=>v[Math.floor(v.length*p)]||0);let g='';
+  for(let m=0;m<12;m++)g+=T(0,m*(h+4)+h/2+5,m+1,'start','n');
+  yearDays(Y).forEach((d,k)=>{const m=+d.slice(5,7)-1,x=l+(+d.slice(8,10)-1)*c,n=D.daily[d]||0;g+=`<rect class="pop" style="--k:2.4ms;--i:${k}" rx="2" x="${x}" y="${m*(h+4)}" width="${c-2}" height="${h}" fill="var(--h${level(n,q)})"${d<D.from||d>D.to?' opacity=".4"':''} ${tip(`${md(d)}\n发出 ${nn(n)} 条`)}/>`});
+  return svg(w,12*(h+4),'每日发出消息日历',g)}
+ w=Math.max(w,680);const days=yearDays(Y),off=(new Date(Y,0,1).getDay()+6)%7,cols=Math.ceil((off+days.length)/7),l=26,s=(w-l)/cols,c=s-3;
+ const v=Object.values(D.daily).sort((a,b)=>a-b),q=[.2,.4,.6,.8].map(p=>v[Math.floor(v.length*p)]||0);let g='';
+ days.forEach((d,k)=>{const i=k+off,x=l+Math.floor(i/7)*s,y=22+i%7*s,n=D.daily[d]||0,out=d<D.from||d>D.to;
+  if(d.endsWith('-01'))g+=T(x,12,+d.slice(5,7)+'月');
+  g+=`<rect class="pop" style="--k:2.4ms;--i:${k}" rx="2" x="${x}" y="${y}" width="${c}" height="${c}" fill="var(--h${level(n,q)})"${out?' opacity=".4"':''} ${tip(`${md(d)}\n${out?'无记录':`发出 ${nn(n)} 条`}`)}/>`});
+ ['一','三','五','日'].forEach((t,k)=>g+=T(0,22+k*2*s+c/2+5,t));
+ return svg(w,22+7*s,'每日发出消息日历',g)}
+/* 手机版昼夜长卷：一根是一周，取中位数 */
+function weekSpans(w,D){
+ const S=D.spans,H=420,l=44,b=26,y=m=>8+(H-8-b)*m/1440,days=allDays(D),G=Math.max(7,Math.ceil(days.length/(w<600?53:104))),N=Math.ceil(days.length/G),wk=[],mid=a=>a.sort((x,y)=>x-y)[a.length>>1];
+ S.days.forEach(([d,a,z])=>{const i=days.indexOf(d);if(i>=0)(wk[Math.floor(i/G)]??=[]).push([a,z])});
+ const s=(w-l)/N;let g=[60,420,780,1140].map(m=>L(l,y(m),w,y(m))+T(l-8,y(m)+4,clock(m),'end','n')).join('');
+ wk.forEach((v,i)=>{const a=mid(v.map(x=>x[0])),z=mid(v.map(x=>x[1]));g+=`<rect class="gt" style="--i:${i*5}" x="${l+i*s}" y="${y(a)}" width="${s*.6}" height="${Math.max(3,y(z)-y(a))}" rx="${s*.3}" fill="var(--s1)" ${tip(`${md(days[i*G])}起\n${clock(a)} – ${clock(z)}`)}/>`});
+ days.forEach((d,i)=>{if(many?d.endsWith('-01-01'):d.endsWith('-01')&&+d.slice(5,7)%2)g+=T(l+i/G*s,H-4,many?d.slice(0,4):+d.slice(5,7)+'月')});
+ return svg(w,H,'每周开口与收声的时间',g)}
+
+/* 昼夜长卷：每根竖线是一天，从第一次开口到最后一次收声 */
+function spans(w,D){
+ if(w<600||many)return weekSpans(w,D);const S=D.spans,days=yearDays(D.year),H=400,l=52,t=8,b=28,x=i=>l+(w-l)*(i+.5)/days.length,y=m=>t+(H-t-b)*m/1440,bw=Math.max(1.2,(w-l)/days.length*.52);
+ let g=[60,420,780,1140,1440].map(m=>L(l,y(m),w,y(m))+T(l-10,y(m)+4,m==1440?'次日 5时':clock(m),'end','n')).join('').replace('次日 5时','05:00');
+ S.days.forEach(([d,a,z])=>{const i=days.indexOf(d);if(i<0)return;
+  g+=`<g ${tip(`${md(d)}\n第一次开口 ${clock(a)}\n最后一次 ${clock(z)}`)}><rect class="hit" x="${x(i)-(w-l)/days.length/2}" y="${t}" width="${(w-l)/days.length}" height="${H-t-b}"/><rect x="${x(i)-bw/2}" y="${y(a)}" width="${bw}" height="${Math.max(2,y(z)-y(a))}" rx="${bw/2}" fill="var(--s1)" class="gt" style="--i:${i}"/></g>`});
+ [['first','通常开口'],['last','通常收声']].forEach(([k,n])=>{const s=`${n} ${clock(S[k])}`,py=y(S[k]);
+  g+=L(l,py,w,py,'ink',DASH)+`<rect x="${l+6}" y="${py-25}" width="124" height="20" fill="var(--page)"/>`+T(l+12,py-10,s,'start','st')});
+ days.forEach((d,i)=>{if(d.endsWith('-01'))g+=T(x(i),H-6,+d.slice(5,7)+'月')});
+ return svg(w,H,'每天第一次和最后一次发消息的时间',g)}
+
+function heat(w,D){
+ const l=42,s=(w-l)/24,h=Math.min(34,s*1.05),all=Math.max(1,...D.grid.flat());let g='';
+ D.grid.forEach((r,d)=>{g+=T(0,d*h+h/2+4,WD[d]);
+  r.forEach((v,i)=>g+=`<rect class="pop" style="--k:9ms;--i:${i*2+d*4}" rx="3" x="${l+i*s}" y="${d*h}" width="${s-3}" height="${h-3}" fill="var(--h${level(v/all,[.2,.4,.6,.8])})" ${tip(`${WD[d]} ${i}:00–${i+1}:00\n发出 ${nn(v)} 条`)}/>`)});
+ for(let i=0;i<24;i+=w<460?6:3)g+=T(l+i*s,7*h+20,i+'时');
+ return svg(w,7*h+26,'一周 168 小时发出消息热力图',g)}
+
+/* 多线图：series=[{name,v,c}]，末端直接标名 */
+function lines(w,{series,labels,every=1,fmt=C,H=260,label='',names=true,top=0,opt100=false}){
+ const l=46,rgt=names?58:10,t=12,b=28,tk=ticks(Math.max(.0001,top,...series.flatMap(s=>s.v.filter(v=>v!=null)))),mx=opt100?100:tk.at(-1);
+ const x=i=>l+(w-l-rgt)*i/(labels.length-1),y=v=>t+(H-t-b)*(1-v/mx);
+ let g=tk.map(v=>L(l,y(v),w-rgt,y(v),v?'grid':'rule')+T(l-10,y(v)+4,fmt(v),'end','n')).join(''),ends=[];
+ series.forEach(s=>{let run=[];const runs=[run];s.v.forEach((v,i)=>v==null?runs.push(run=[]):run.push([x(i),y(v)]));
+  runs.filter(r=>r.length).forEach(r=>g+=r.length>1?`<path class="ln" pathLength="1" d="${curve(r)}" fill="none" stroke="var(--${s.c})" stroke-width="3"/>`:`<circle cx="${r[0][0]}" cy="${r[0][1]}" r="3" fill="var(--${s.c})"/>`);
+  const e=runs.flat().at(-1);if(e&&names)ends.push([s.name,...e])});
+ ends.sort((a,b)=>a[2]-b[2]);ends.forEach((e,i)=>{if(i&&e[2]-ends[i-1][2]<17)e[2]=ends[i-1][2]+17;g+=T(e[1]+9,e[2]+4,e[0],'start','st')});
+ const sw=(w-l-rgt)/(labels.length-1);labels.forEach((n,i)=>{if(i%every==0)g+=T(x(i),H-5,n,'middle');
+  g+=`<g ${tip(n+'\n'+series.map(s=>`${s.name} ${s.v[i]==null?'样本不足':fmt(s.v[i])}`).join('\n'))}><rect class="hit" x="${x(i)-sw/2}" y="${t}" width="${sw}" height="${H-t-b}"/><g class="x"><line x1="${x(i)}" x2="${x(i)}" y1="${t}" y2="${H-b}" stroke="var(--faint)"/>${series.map(s=>s.v[i]==null?'':`<circle cx="${x(i)}" cy="${y(s.v[i])}" r="5" fill="var(--${s.c})" stroke="var(--page)" stroke-width="2"/>`).join('')}</g></g>`});
+ return svg(w,H,label,g)}
+
+/* 柱状图：每柱标值，适合少量分档 */
+function columns(w,{v,labels,tips,H=250,c='s1',fmt=C,label=''}){
+ const mx=Math.max(1,...v),s=w/v.length,bw=Math.min(24,s*.5),y=n=>28+(H-60)*(1-n/mx);
+ return svg(w,H,label,L(0,y(0),w,y(0),'rule')+v.map((n,i)=>{const cx=s*(i+.5);return`<g ${tip(tips[i])}><rect class="hit" x="${s*i}" y="0" width="${s}" height="${H}"/>${bar(cx-bw/2,y(n),bw,y(0)-y(n),c,i*2)}${T(cx,y(n)-9,fmt(n),'middle','n st')}${T(cx,H-8,labels[i],'middle')}</g>`}).join(''))}
+
+/* 双柱：两组同单位数据 */
+function pairs(w,{a,b,labels,tips,H=280,label=''}){
+ const l=46,tk=ticks(Math.max(1,...a,...b)),mx=tk.at(-1),s=(w-l)/a.length,bw=Math.min(20,s*.32),y=v=>12+(H-42)*(1-v/mx);
+ return svg(w,H,label,tk.map(v=>L(l,y(v),w,y(v),v?'grid':'rule')+T(l-10,y(v)+4,C(v),'end','n')).join('')+a.map((v,i)=>{const cx=l+s*(i+.5);
+  return`<g ${tip(tips[i])}><rect class="hit" x="${l+s*i}" y="0" width="${s}" height="${H}"/>${bar(cx-bw-1,y(v),bw,y(0)-y(v),'s1',i*2)}${bar(cx+1,y(b[i]),bw,y(0)-y(b[i]),'s2',i*2+1)}${w>520||i%2==0?T(cx,H-6,labels[i],'middle'):''}</g>`}).join(''))}
+
+/* 蝴蝶图：左我右对方，按各自总数的占比 */
+function mirror(w,{a,b,labels}){
+ const sa=a.reduce((x,y)=>x+y,0),sb=b.reduce((x,y)=>x+y,0),pa=a.map(v=>v/sa*100),pb=b.map(v=>v/sb*100),mx=Math.max(...pa,...pb),mid=w/2,gap=58,k=(mid-gap-44)/mx,h=46;
+ return svg(w,h*a.length+34,'回复用时分布，我与对方对比',T(mid-gap,14,'我','end','st')+T(mid+gap,14,'对方','start','st')+labels.map((n,i)=>{const y=30+i*h,wa=pa[i]*k,wb=pb[i]*k;
+  return`<g ${tip(`${n}\n我 ${nn(a[i])} 次，对方 ${nn(b[i])} 次`)}><rect class="hit" x="0" y="${y}" width="${w}" height="${h}"/><rect class="gr" style="--i:${i}" x="${mid-gap-wa}" y="${y+8}" width="${wa}" height="22" rx="3" fill="var(--s1)"/><rect class="gl" style="--i:${i}" x="${mid+gap}" y="${y+8}" width="${wb}" height="22" rx="3" fill="var(--s2)"/>${T(mid,y+24,n,'middle')}${T(mid-gap-wa-8,y+25,Math.round(pa[i])+'%','end','n st')}${T(mid+gap+wb+8,y+25,Math.round(pb[i])+'%','start','n st')}</g>`}).join(''))}
+
+/* 山脊图：每位好友一条全年曲线，共用同一比例 */
+function ridges(w,people,ticks){
+ const N=ticks.length-1,lab=i=>many?(i%4?'':ticks[i].slice(0,4)):i+1+'月';
+ const l=Math.min(130,w*.24),row=46,amp=84,t=amp-8,H=t+people.length*row+30,mx=Math.max(1,...people.flatMap(p=>p.months)),x=i=>l+(w-l-16)*i/N;let g='';
+ for(let i=0;i<=N;i++)if(many||w>560||i%2==0)g+=T(x(i),H-4,lab(i),'middle');
+ people.forEach((p,k)=>{const y0=t+k*row+row-14,pts=p.months.map((v,i)=>[x(i),y0-v/mx*amp]),c=curve(pts),nm=[...p.name];
+  g+=`<path d="${c}L${x(N)} ${y0}L${x(0)} ${y0}Z" fill="var(--page)"/><path d="${c}L${x(N)} ${y0}L${x(0)} ${y0}Z" fill="var(--s1)" opacity=".22" class="fd"/><path class="ln" pathLength="1" style="--i:${k}" d="${c}" fill="none" stroke="var(--s1)" stroke-width="2"/>`+T(0,y0,nm.length>8?nm.slice(0,7).join('')+'…':p.name,'start','st')});
+ people.forEach((p,k)=>p.months.forEach((v,i)=>{const y0=t+k*row+row-14,s=(w-l-16)/N;g+=`<g ${tip(`${p.name} · ${many?ticks[i]:i+1+' 月'}\n往来 ${nn(v)} 条`)}><rect class="hit" x="${x(i)-s/2}" y="${y0-row+4}" width="${s}" height="${row}"/><circle class="x" cx="${x(i)}" cy="${y0-v/mx*amp}" r="5" fill="var(--s1)" stroke="var(--page)" stroke-width="2"/></g>`}));
+ return svg(w,H,'好友逐月往来消息',g)}
+
+/* 关系罗盘：横轴是常由谁起头，纵轴是谁分享得多，圆面积为消息量。只给出相处的样子，不标占比 */
+function compass(w,list){
+ const H=Math.min(620,Math.max(400,w*.62)),m=34,pts=list.map(p=>({...p,sx:p.myStart,sy:p.sent/p.total*100}));
+ const ex=Math.min(50,Math.max(15,...pts.map(p=>Math.abs(p.sx-50)))*1.18),ey=Math.min(50,Math.max(8,...pts.map(p=>Math.abs(p.sy-50)))*1.25);
+ const x=v=>w/2+(v-50)/ex*(w/2-m),y=v=>H/2-(v-50)/ey*(H/2-m),mx=Math.max(...pts.map(p=>p.total)),r=p=>Math.max(6,Math.sqrt(p.total/mx)*Math.min(58,w*.075));
+ let g=L(0,H/2,w,H/2,'rule')+L(w/2,0,w/2,H,'rule')+T(2,16,'TA 起头，你来分享')+T(w-2,16,'你起头，你来分享','end')+T(2,H-6,'TA 起头，你来倾听')+T(w-2,H-6,'你起头，你来倾听','end');
+ if(w<460)g=L(0,H/2,w,H/2,'rule')+L(w/2,0,w/2,H,'rule')+T(w/2+6,14,'你在分享')+T(w/2+6,H-4,'你在倾听')+T(0,H/2-8,'TA 起头')+T(w,H/2-8,'你起头','end');
+ const taken=[];
+ pts.forEach((p,i)=>g+=`<circle class="pop" style="--i:${i}" cx="${x(p.sx)}" cy="${y(p.sy)}" r="${r(p)}" fill="var(--s1)" fill-opacity=".72" stroke="var(--page)" stroke-width="2" ${tip(`${p.name}\n往来 ${nn(p.total)} 条`)}/>`);
+ const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+ pts.slice(0,w<460?6:12).forEach(p=>{const tw=[...p.name].reduce((s,c)=>s+(c.charCodeAt()>255?13:7.5),0),px=x(p.sx),py=y(p.sy),R=r(p);if(tw>150)return;
+  const opts=[[px-tw/2,py-R-7],[px+R+6,py+5],[px-R-6-tw,py+5],[px-tw/2,py+R+17]];if(R*2>tw+12)opts.unshift([px-tw/2,py+5]);
+  for(const[a,b]of opts){const box=[a,b-13,a+tw,b+4];if(a<0||a+tw>w||b<34||b>H-26||taken.some(t=>hit(t,box)))continue;taken.push(box);g+=`<text x="${a}" y="${b}" class="st" pointer-events="none">${esc(p.name)}</text>`;break}});
+ return svg(w,H,'好友关系罗盘',g)}
+
+/* 圈层：每个点是一位真实好友，越靠近圆心聊的天数越多 */
+function rings(w,layers){
+ const s=Math.min(w,520),c=s/2,rad=[.27,.49,.71,.93].map(k=>k*c);let g='';
+ [3,2,1,0].forEach(i=>g+=`<circle class="pop" style="--i:${(3-i)*3}" cx="${c}" cy="${c}" r="${rad[i]}" fill="var(--s1)" fill-opacity=".11"/>`);
+ layers.forEach((l,i)=>{const n=Math.min(l.people,70),r=rad[i]-c*.09;g+=`<g class="spin ${i%2?'back':''}">`;for(let k=0;k<n;k++){const a=k/n*2*Math.PI+i*.7-Math.PI/2;g+=`<circle cx="${c+Math.cos(a)*r}" cy="${c+Math.sin(a)*r}" r="${[7,6,5,4][i]*s/520}" fill="var(--s1)" class="pop" style="--i:${k+i*4}"/>`}g+='</g>'});
+ return svg(s,s,'好友圈层分布',g+T(c,c+6,'你','middle','st'))}
+
+/* 话题年历：行是话题，列是月份，圆面积是聊到的次数 */
+function bubbles(w,{names,months,labels}){
+ const l=w<560?46:92,s=(w-l)/12,h=Math.min(58,Math.max(34,s)),mx=Math.max(1,...months.flatMap(m=>names.map(n=>m[n]||0))),R=Math.min(s,h)*.47;let g='';
+ names.forEach((n,r)=>{g+=T(0,r*h+h/2+5,n,'start','st');months.forEach((m,i)=>{const v=m[n]||0;g+=`<g ${tip(`${i+1} 月 · ${n}\n${nn(v)} 句`)}><rect class="hit" x="${l+i*s}" y="${r*h}" width="${s}" height="${h}"/><circle class="pop" style="--k:14ms;--i:${i*2+r}" cx="${l+(i+.5)*s}" cy="${r*h+h/2}" r="${v?Math.max(2,Math.sqrt(v/mx)*R):1}" fill="var(--${r?'s2':'s1'})"/></g>`})});
+ for(let i=0;i<12;i++)if(w>560||i%2==0)g+=T(l+(i+.5)*s,names.length*h+22,i+1,'middle','n');
+ return svg(w,names.length*h+28,'每月聊到各话题的次数',g)}
+
+/* 陪伴表盘：24 个钟点各由谁陪着 */
+function dial(w,list){
+ const s=Math.min(w,860),c=s/2,r=c*.5,small=s<560,mx=Math.max(...list.map(x=>x?x.n:0),1);let g=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--rule)"/>`;
+ list.forEach((x,h)=>{const a=h/24*360-90,A=a*Math.PI/180,flip=a>90&&a<270,nm=x?[...x.name].slice(0,small?4:7).join(''):'';
+  g+=T(c+Math.cos(A)*r*.8,c+Math.sin(A)*r*.8+5,h,'middle','n');if(!x)return;const len=c*.09+Math.sqrt(x.n/mx)*c*.13;
+  g+=`<g ${tip(`${h}:00–${h+1}:00\n${x.name}，${nn(x.n)} 条`)}><g transform="rotate(${a} ${c} ${c})"><rect class="gl" style="--i:${h/2}" x="${c+r}" y="${c-3.5}" width="${len}" height="7" rx="3" fill="var(--s1)"/><rect class="hit" x="${c+r}" y="${c-12}" width="${c-r}" height="24"/><g class="fd"><text ${flip?`transform="rotate(180 ${c+r+len+10} ${c})"`:''} x="${c+r+len+10}" y="${c+5}" text-anchor="${flip?'end':'start'}" class="st" style="font-size:${small?11:14}px">${esc(nm)}</text></g></g></g>`});
+ return svg(s,s,'一天二十四小时各由谁陪伴',g)}
+
+/* 年度赛跑：好友累计往来逐月竞速。返回播放函数 */
+function race(el,people,ticks){
+ const list=people.slice(0,8),n=list.length,acc=list.map(p=>{let s=0;return[0,...p.months.map(v=>s+=v)]}),last=Math.max(1,...list.map(p=>p.months.findLastIndex(v=>v)+1));
+ el.style.setProperty('--rows',n);el.innerHTML='<div class="mon"></div>'+list.map(p=>`<div class="r"><span class="nm">${esc(p.name)}</span><div class="b"><i></i><span class="num"></span></div></div>`).join('');
+ const rows=[...el.querySelectorAll('.r')],mon=el.querySelector('.mon'),ys=rows.map((_,i)=>i);let raf=0;
+ const draw=(t,snap)=>{const k=Math.min(last-1e-6,t),i=Math.floor(k),f=k-i,v=acc.map(a=>a[i]+(a[i+1]-a[i])*f),mx=Math.max(1,...v),rank=v.map((_,j)=>j).sort((a,b)=>v[b]-v[a]);
+  mon.textContent=many?ticks[i].slice(0,4):i+1;rank.forEach((j,pos)=>{ys[j]+=(pos-ys[j])*(snap?1:.12);const r=rows[j],b=r.querySelector('i');r.style.transform=`translateY(${ys[j]*54}px)`;r.classList.toggle('one',!pos);b.style.width=`calc((100% - 74px)*${v[j]/mx})`;r.querySelector('.num').textContent=nn(Math.round(v[j]))})};
+ draw(last,true);
+ return()=>{cancelAnimationFrame(raf);const t0=performance.now(),D=Math.min(14e3,last*900);ys.forEach((_,i)=>ys[i]=i);const step=now=>{const t=(now-t0)/D;draw(Math.min(1,Math.max(0,t))*last,t>1.15);if(t<1.16)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}}
+
+/* 勋章：十二瓣花形，纹样由序号决定 */
+const medal=i=>{const p=8+i%5*2,a=[];for(let k=0;k<p;k++)a.push(`<ellipse cx="42" cy="17" rx="${120/p}" ry="15" transform="rotate(${360/p*k} 42 42)"/>`);return`<svg class="medal" viewBox="0 0 84 84" aria-hidden="true"><g fill="var(--s1)">${a.join('')}<circle cx="42" cy="42" r="24"/></g><circle cx="42" cy="42" r="${13+i%3*3}" fill="none" stroke="var(--page)" stroke-width="2"/><circle cx="42" cy="42" r="${5+i%4}" fill="var(--page)"/></svg>`};
+const spectrum=items=>`<div class="spec">${items.map(a=>`<div class="ax"><div class="poles"><span class="${a.v<(a.mid||50)?'on':''}">${a.l}</span><span class="${a.v>=(a.mid||50)?'on':''}">${a.r}</span></div><div class="line" ${tip(a.t)}><i style="--v:${a.v}%"></i></div></div>`).join('')}</div>`;
+const ranks=(items,cls='')=>{const mx=Math.max(1,...items.map(i=>i.parts.reduce((s,p)=>s+p[0],0)));
+ return`<div class="${cls}">${items.map((i,k)=>`<div class="row" ${tip(i.tip)} tabindex="0"><span class="nm">${esc(i.name)}</span><span class="trk" style="--i:${k}">${i.parts.map(([v,c])=>`<i style="width:${v/mx*100}%;background:var(--${c})"></i>`).join('')}</span><span class="num">${i.val}</span></div>`).join('')}</div>`};
+const figure=(k,v,s='',zh)=>`<div class="fig"><div class="k">${k}</div><div class="v ${zh?'zh':'num'}">${v}</div><div class="s">${esc(s)}</div></div>`;
+const legend=(a='我说',b='我听')=>`<div class="leg"><span><i style="background:var(--s1)"></i>${a}</span><span><i style="background:var(--s2)"></i>${b}</span></div>`;
+const seg=(id,opts,cur)=>`<div class="seg" data-seg="${id}" role="group">${opts.map(([v,l])=>`<button type="button" data-val="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')}</div>`;
+
+/* 挂载：首绘 + 宽度变化时重绘 */
+const draws=new Map(),ro=new ResizeObserver(es=>es.forEach(e=>paint(e.target)));
+function paint(el,force){const w=Math.floor(el.getBoundingClientRect().width);if(w&&(force||w!=el._w)){el._w=w;el.innerHTML=draws.get(el)(w)}}
+function mount(id,draw){const el=document.getElementById(id);if(!el)return;draws.set(el,draw);paint(el,true);ro.observe(el)}
+return{setup,allDays,fold,WD,esc,nn,C,pct,md,dur,clock,tip,yearDays,disc,wave,calendar,spans,heat,lines,columns,pairs,mirror,ridges,compass,rings,dial,bubbles,race,medal,spectrum,ranks,figure,legend,seg,mount}})();
+
+</script>
+<script>
+/* 画报与视频共用的画面。每一页都是 draw(p)：
+   p.t 是这一页已经过去的秒数，海报取无穷大（全部到位），视频逐帧推进。
+   宽固定 1080，高 1440（海报 3:4）或 1920（视频 9:16），版面按 p.top / p.end 伸缩。 */
+const Posters=(()=>{
+const W=1080,M=76,SE='"Noto Serif SC","Source Han Serif SC","Songti SC","Noto Serif CJK SC","STZhongsong","SimSun",serif',DI='Bahnschrift,"DIN Alternate","Roboto Condensed","Barlow Condensed","Noto Sans SC",sans-serif',SA='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+const C={wine:'#430a1d',fire:'#b81d2e',coral:'#f0603f',cream:'#fdf0f1',ivory:'#faf4f3',rose:'#eab5aa',ink:'#2a0812',deep:'#8f1022'};
+const nn=x=>Number(x).toLocaleString('zh-CN'),dm=s=>[+s.slice(5,7),s.slice(8,10)],big=x=>x>=1e5?(x/1e4).toFixed(0)+' 万':x>=1e4?(x/1e4).toFixed(1)+' 万':nn(x);
+const clock=m=>{m=(Math.round(m)+300)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const ease=u=>1-(1-Math.min(1,Math.max(0,u)))**4,hexA=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
+
+/* 品牌标识：十二道声纹围成一年，左下最长的一道是对话气泡的尾巴。与程序图标同形 */
+const RAYS=[.52,.36,.6,.44,.56,.38,.5,1,.42,.58,.4,.62];
+function mark(g,x,y,r,a,b){g.save();g.translate(x,y);g.lineCap='round';g.lineWidth=r*.17;RAYS.forEach((k,i)=>{const t=i/12*Math.PI*2-Math.PI/2,c=Math.cos(t),s=Math.sin(t);g.strokeStyle=a;g.beginPath();g.moveTo(c*r*.56,s*r*.56);g.lineTo(c*r*(.56+.36*k),s*r*(.56+.36*k));g.stroke();g.strokeStyle=b;g.beginPath();g.moveTo(c*r*.3,s*r*.3);g.lineTo(c*r*.31,s*r*.31);g.stroke()});g.restore()}
+
+class Pen{
+ constructor(g,H,page,t){Object.assign(this,{g,W,H,t,fg:page.fg,bg:page.bg,q:0,top:H>1500?200:110,end:H-(H>1500?230:150)})}
+ /* 第 d 秒开始、持续 s 秒的缓动进度；不给 d 时按书写顺序依次出现 */
+ k(d,s=.9){if(d==null)d=.12+(this.q++)*.075;return ease((this.t-d)/s)}
+ text(s,x,y,size,{f=SE,w=900,c=this.fg,a='left',o=1,max=W-M*2,d,n}={}){const g=this.g,k=this.k(d);if(k<=0)return size;g.save();g.fillStyle=c;g.globalAlpha=o*k;g.textAlign=a;g.textBaseline='alphabetic';g.font=`${w} ${size}px ${f}`;
+  const tw=g.measureText(s).width;if(tw>max){size=Math.floor(size*max/tw);g.font=`${w} ${size}px ${f}`}
+  if(n!=null&&k<1)s=s.replace(nn(n),nn(Math.round(n*k)));g.fillText(s,x,y+(1-k)*size*.45);g.restore();return size}
+ /* 撑满宽度的大字，返回墨迹高度 */
+ fill(s,x,y,width,{f=SE,w=900,c=this.fg,maxH=1e9,d,n}={}){const g=this.g,k=this.k(d);g.save();g.font=`${w} 100px ${f}`;const b=g.measureText(s),size=Math.min(100*width/(b.actualBoundingBoxRight+b.actualBoundingBoxLeft),100*maxH/(b.actualBoundingBoxAscent+b.actualBoundingBoxDescent));g.font=`${w} ${size}px ${f}`;const m=g.measureText(s);
+  g.fillStyle=c;g.globalAlpha=k;g.textBaseline='alphabetic';if(n!=null&&k<1)s=s.replace(nn(n),nn(Math.round(n*k)));g.fillText(s,x+m.actualBoundingBoxLeft,y+m.actualBoundingBoxAscent+(1-k)*90);g.restore();return m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}
+ rect(x,y,w,h,c,o=1){const g=this.g;g.save();g.globalAlpha=o;g.fillStyle=c;g.fillRect(x,y,w,h);g.restore()}
+ pill(x,y,w,h,c,o=1){if(w<=0||h<=0)return;const g=this.g;g.save();g.globalAlpha=o;g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,Math.min(w,h)/2);g.fill();g.restore()}
+ dot(x,y,r,c,o=1){if(r<=0)return;const g=this.g;g.save();g.globalAlpha=o;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+ title(s,c){this.text(s,M,this.top+48,52,{c})}
+ /* 底部的一排数字：[[值, 名称], …] */
+ stats(l,{c,y=this.end}={}){const w=(W-M*2)/l.length;l.forEach(([v,n],i)=>{this.text(v,M+i*w,y-46,54,{f:DI,w:700,c,max:w-18});this.text(n,M+i*w,y,25,{f:SA,w:500,o:.72,c,max:w-18})})}
+ brand(year){const g=this.g,y=this.H-(this.H>1500?120:62),k=this.k(.1,.8),c=this.foot||this.fg;g.save();g.globalAlpha=k;mark(g,M+22,y-10,24,c,hexA(c,.6));g.restore();this.text('WeYear',M+60,y,30,{f:DI,w:700,d:.1,c});this.text(String(year),W-M,y-1,22,{c,f:SA,w:500,a:'right',o:.66,d:.1})}
+}
+
+/* 名字的写法与遮挡，和 names.py 一致：name 原名 / initial 首字母，后缀 -last 遮末位 / -first 只留首位；hidden 全部隐藏 */
+const cover=(s,how)=>{const c=[...s],n=c.length;return how=='last'?c.slice(0,Math.max(1,n-1)).join('')+'*':how=='first'?c[0]+'*'.repeat(Math.max(1,n-1)):s};
+const rename=(D,mode)=>{const[style,how]=mode.split('-');return s=>{if(mode=='hidden')return'***';if(mode==D.names)return s;const w=D.names=='name'?D.short[s]?.[style=='initial'?1:0]:s;return!w||w=='***'?'***':cover(w,how)}};
+function pages(D,mode){
+ const P=D.people,anon=mode!='name';
+ const nm=rename(D,mode),hide=new Set(D.nameWords),ok=w=>!anon||!hide.has(w)&&!P.some(p=>p.name.includes(w)||w.includes(p.name));
+ const out=[],many=D.years.length>1,Y=many?'这些年':'这一年',title=D.title,has=k=>D.modules.includes(k),sum=a=>a.reduce((x,y)=>x+y,0),add=(id,bg,fg,draw)=>out.push({id,bg,fg,draw}),days=Kit.fold(D);
+
+ /* 名字全部隐藏时，只剩名字的卡片没有意义，直接略过 */
+ const who=mode!='hidden',when=s=>`${+s.slice(5,7)} 月 ${+s.slice(8,10)} 日`,last=s=>s>=3600?`${(s/3600).toFixed(1)} 小时`:s>=60?`${Math.round(s/60)} 分钟`:`${Math.round(s)} 秒`;
+ /* 一列条目：左边大字，右边数值，下面一条细线表示多少。l 为 [文字, 数值, 0–1, 小字] */
+ const list=(p,l,{y0=p.top+100,c=C.fire,size=84,bar=C.rose,right=300,end=p.end}={})=>{const st=(end-y0)/l.length;l.forEach(([a,v,k,sub],i)=>{const y=y0+i*st,z=Math.min(size,st*.46);p.text(a,M,y+st*.55,z,{max:W-M*2-right,c:i?p.fg:c,d:.15+i*.08});if(v)p.text(v,W-M,y+st*.55,Math.min(60,st*.36),{f:DI,w:700,a:'right',d:.2+i*.08,max:right-20});if(sub)p.text(sub,W-M,y+st*.55-Math.min(60,st*.36)-10,25,{f:SA,w:500,a:'right',o:.7,d:.2+i*.08});if(k!=null){p.pill(M,y+st*.74,W-M*2,10,bar,.35);p.pill(M,y+st*.74,(W-M*2)*Math.max(.02,k)*p.k(.3+i*.09,1.1),10,i?bar:c)}})};
+
+ add('封面',C.wine,C.cream,p=>{const S=p.H>1500?1240:1120,g=p.g;if(!p.bare){g.save();g.translate(W-S+230,p.H>1500?-20:-250);Kit.disc(g.canvas,D,{size:S,labels:false,progress:ease(p.t/2.2),time:p.t<1e3?p.t:0});g.restore()}
+  const y=p.end-560;p.text(`${title} 年，我说了`,M,y,54);const h=p.fill(nn(D.sent),M-4,y+44,W-M*2,{f:DI,w:700,maxH:220,n:D.sent});p.text('句话',M,y+44+h+88,54);
+  p.stats([[big(D.chars),'写下的字'],[`${D.activeDays} 天`,'开过口'],[`${D.talked} 位`,'聊过的好友'],[D.callSecs>=3600?`${Math.round(D.callSecs/3600)} 小时`:`${Math.round(D.callSecs/60)} 分`,'通话']])});
+
+ if(D.portrait)add('画像',C.coral,C.wine,p=>{const a=D.portrait.axes,h=p.H>1500?1:.86;p.text(`我是${D.portrait.night?'夜色':'白昼'}里的`,M,p.top+66*h,66*h,{c:C.cream});p.fill(D.portrait.open?'点火者':'守候者',M-6,p.top+110*h,W-M*2,{});
+  const l=[['回应','发起',a.open,50,1],['白昼','夜晚',a.night,43],['广泛','专注',a.focus,50],['倾听','表达',a.speak,50,1],['从容','秒回',a.fast,50],['文字','影音',a.media,50]],y0=p.top+(p.H>1500?560:470),st=(p.end-y0)/5;
+  l.forEach(([x,z,v,mid,quiet],i)=>{const y=y0+i*st,k=p.k(.7+i*.09,1.1),L=M+130,R=W-M-130;p.text(x,M,y+12,36,{w:v<mid?900:500,o:v<mid?1:.6,d:.5+i*.09});p.text(z,W-M,y+12,36,{a:'right',w:v>=mid?900:500,o:v>=mid?1:.6,d:.5+i*.09});p.rect(L,y-1.5,R-L,3,C.wine,.3);p.dot(L+(R-L)*(.5+(v/100-.5)*k),y,17,C.wine,Math.min(1,k*3));if(!quiet)p.text(String(v),L+(R-L)*(.5+(v/100-.5)*k),y-32,30,{f:DI,w:700,a:'center',d:.8+i*.09})})});
+
+ if(D.mbti)add('MBTI',C.fire,C.cream,p=>{const m=D.mbti,nmz={E:'外放',I:'内敛',N:'脑洞',S:'务实',F:'感受',T:'道理',J:'计划',P:'随性'},y0=p.top+150,st=(p.end-y0+20)/4;p.title('我的聊天 MBTI');p.text(m.name,W-M,p.top+48,52,{a:'right'});
+  m.axes.forEach(([a,b,v],i)=>{const on=v>=50?a:b,off=v>=50?b:a,pc=v>=50?v:100-v,y=y0+i*st,s=st*.98,x=M+330;p.text(on,M-6,y+st*.8,s,{f:DI,w:700,d:.2+i*.16,max:300});p.text(nmz[on],x,y+st*.42,58,{d:.4+i*.16});p.text(`${off} ${nmz[off]}`,W-M,y+st*.42,32,{f:SA,w:500,a:'right',o:.6,d:.4+i*.16});const k=p.k(.5+i*.16,1.2);p.pill(x,y+st*.58,W-M-x,16,C.cream,.22);p.pill(x,y+st*.58,(W-M-x)*pc/100*k,16,C.cream);p.text(`${pc}%`,x,y+st*.58+62,38,{f:DI,w:700,d:.6+i*.16})})});
+
+ if(D.busiest)add('巅峰',C.ivory,C.ink,p=>{const[m,d]=dm(D.busiest.day),mx=D.busiest.n,avg=Math.round(D.sent/D.activeDays);p.title(many?`说得最多的一天，${D.busiest.day.slice(0,4)} 年`:'说得最多的一天');const h=p.fill(`${m}.${d}`,M-6,p.top+96,W-M*2,{f:DI,w:700,c:C.fire,maxH:360}),y=p.top+96+h;
+  [[`${nn(mx)} 句`,'那一天'],[`${nn(avg)} 句`,'平常的一天'],[`${D.streak} 天`,'最长连续开口']].forEach(([v,n],i)=>{const x=M+i*(W-M*2)/3;p.text(v,x,y+112,58,{f:DI,w:700});p.text(n,x,y+156,26,{f:SA,w:500,o:.7})});
+  const base=p.end-34,H0=base-y-250,bw=(W-M*2)/days.length;const top=Math.max(...days.map(x=>x.said));days.forEach((x,i)=>{const k=ease((p.t-.5-i/days.length*1.1)/.8),v=x.said/top*H0*k,hot=x.day<=D.busiest.day&&D.busiest.day<=x.last;p.rect(M+i*bw,base-v,hot?Math.max(4,bw):bw*.66,v,hot?C.fire:C.rose);if(many?x.day.slice(0,4)!=days[i-1]?.day.slice(0,4):x.day.endsWith('-01'))p.text(many?x.day.slice(0,4):String(+x.day.slice(5,7)),M+i*bw,base+32,22,{f:DI,w:600,o:.6,d:.3})})});
+
+ const mc=D.monthCompany.map((x,i)=>x&&[D.slots[i],x]).filter(Boolean);
+ if(who&&mc.length>=2)add('主角',C.rose,C.wine,p=>{const l=mc.slice(-12),n=l.length>6?3:2,rows=Math.ceil(l.length/n),y0=p.top+110,st=(p.end-y0)/rows,cw=(W-M*2)/n,mx=Math.max(...l.map(x=>x[1].n));p.title(many?'每一年的主角':'每个月的主角');l.forEach(([m,x],i)=>{const X=M+(i%n)*cw,y=y0+Math.floor(i/n)*st;p.text(String(m),X,y+58,54,{f:DI,w:700,c:C.fire});p.text(nm(x.name),X,y+st*.5+26,60,{max:cw-34});p.pill(X,y+st*.5+58,(cw-34)*x.n/mx*p.k(.4+i*.05,1),8,C.wine);p.text(`${nn(x.n)} 条`,X,y+st*.5+108,28,{f:DI,w:600,o:.7})})});
+
+ if(who&&D.holidays.length>=3)add('节日',C.fire,C.cream,p=>{const l=D.holidays.slice(0,9),y0=p.top+100,st=(p.end-y0)/l.length;p.title('过节的时候，我在和谁聊');l.forEach((x,i)=>{const y=y0+i*st,z=Math.min(72,st*.5);p.text(x.festival,M,y+st*.62,z*.62,{c:'#ffc3b4'});p.text(nm(x.name),M+250,y+st*.64,z,{max:470});p.text(`${nn(x.n)} 句`,W-M,y+st*.62,38,{f:DI,w:600,a:'right',o:.85});if(i)p.rect(M,y,W-M*2,2,C.cream,.2)})});
+
+ if(D.moments.length>=3)add('大事记',C.ivory,C.ink,p=>{const T={first:e=>['第一句话',`${e.at.slice(11)}，给${nm(e.name)}`],busiest:e=>['话最多',`${nn(e.n)} 句`],widest:e=>['见字如面',`一天联系了 ${e.n} 位好友`],latest:e=>['最晚的夜',`${e.at.slice(11)}，还在和${nm(e.name)}说话`],marathon:e=>['停不下来',`和${nm(e.name)}，${last(e.secs)}里 ${nn(e.n)} 条`],call:e=>['最长的电话',`和${nm(e.name)}，${last(e.secs)}`],silent:e=>['沉默',`${e.n} 天没有开口`]},l=D.moments.slice(0,7),y0=p.top+110,st=(p.end-y0)/l.length;p.title('值得记住的日子');p.rect(M+246,y0+30,3,(p.end-y0-st*.45)*p.k(.1,1.6),C.rose);l.forEach((e,i)=>{const y=y0+i*st+st*.4,[a,b]=T[e.type](e),[m,d]=dm(e.at);if(many)p.text(e.at.slice(0,4),M,y-56,26,{f:DI,w:600,o:.6});p.text(`${m}.${d}`,M,y+16,64,{f:DI,w:700,c:C.fire,max:200});p.dot(M+247,y-6,12*p.k(.2+i*.1,.8),C.fire);p.text(a,M+300,y+6,54,{max:W-M*2-300});p.text(b,M+302,y+52,30,{f:SA,w:500,o:.72,max:W-M*2-302})})});
+
+ if(D.spans)add('作息',C.ivory,C.ink,p=>{p.foot=C.cream;const mid=p.H*.52,mx=Math.max(...D.hours,1),ph=D.hours.indexOf(mx),wd=D.weekday.indexOf(Math.max(...D.weekday)),k=p.k(.1,1.5);p.rect(0,mid,W,p.H-mid,C.wine);const g=p.g;g.save();g.beginPath();g.rect(0,0,W,mid);g.clip();p.dot(W-250,mid+230*(1-k),200,C.coral);g.restore();g.save();g.beginPath();g.rect(0,mid,W,p.H-mid);g.clip();p.dot(W-250,mid+230*(1-k),200,C.rose,.22);g.restore();
+  p.title('第一句话');p.fill(clock(D.spans.first),M-4,p.top+92,520,{f:DI,w:700,c:C.fire});
+  D.hours.forEach((_,i)=>{const h=(i+5)%24,v=D.hours[h]/mx*(p.H>1500?210:165)*ease((p.t-.6-i*.03)/.9),w=(W-M*2)/24;p.pill(M+i*w,mid+60,w*.6,v+8,h==ph?C.coral:C.rose,h==ph?1:.55);if(i%6==1)p.text(String(h),M+i*w+w*.3,mid+42,22,{f:DI,w:600,a:'center',c:C.cream,o:.6,d:.5})});
+  const y=p.end-(p.H>1500?300:230);p.text('最后一句',M,y,52,{c:C.cream});const h=p.fill(clock(D.spans.last),M-4,y+34,440,{f:DI,w:700,c:C.cream});
+  [[`${ph} 点`,'最想说话'],[Kit.WD[wd],'话最多']].forEach(([v,n],i)=>{const x=W-M-370+i*200;p.text(v,x,y+34+h-44,50,{w:900,c:C.cream,max:190});p.text(n,x,y+34+h,25,{f:SA,w:500,o:.72,c:C.cream})})});
+
+ {const g=D.grid,mx=Math.max(...g.flat()),d0=g.findIndex(r=>r.includes(mx)),h0=g[d0].indexOf(mx);if(has('rhythm')&&mx>=3)add('时刻',C.wine,C.cream,p=>{p.title('我最能聊的时候');p.text(`${Kit.WD[d0]} ${h0} 点`,W-M,p.top+48,52,{a:'right',c:C.coral});const y0=p.top+150,X0=M+90,cw=(W-M-X0)/7,ch=(p.end-y0)/24;for(let d=0;d<7;d++)p.text(Kit.WD[d].slice(-1),X0+(d+.5)*cw,y0-24,30,{a:'center',o:.75,d:.1});for(let i=0;i<24;i++){const h=(i+5)%24;if(i%3==1)p.text(String(h),M,y0+(i+.5)*ch+9,26,{f:DI,w:600,o:.6,d:.1});for(let d=0;d<7;d++){const v=g[d][h]/mx,k=p.k(.2+i*.03+d*.03,.8);p.pill(X0+d*cw+7,y0+i*ch+5,cw-14,ch-10,'#571a2d',k);if(v)p.pill(X0+(d+.5)*cw-(cw-14)*Math.sqrt(v)*k/2,y0+i*ch+5,(cw-14)*Math.sqrt(v)*k,ch-10,v==1?'#fff':v>.55?C.coral:'#c2503a')}}})}
+
+ {const l=[21,22,23,0,1,2,3,4].map(h=>[h,D.hourCompany[h]]).filter(x=>x[1]);if(who&&l.length>=3)add('深夜',C.ink,C.cream,p=>{const y0=p.top+120,st=(p.end-y0)/l.length;p.title('夜深了，还在的人');const g=p.g,k=p.k(0,1.6);p.dot(W-M-60,p.top+24,70*k,C.rose);p.dot(W-M-92,p.top+4,64*k,C.ink);l.forEach(([h,x],i)=>{const y=y0+(i+.62)*st,z=Math.min(92,st*.56);p.text(String(h).padStart(2,'0')+':00',M,y,z*.62,{f:DI,w:600,c:C.coral});p.text(nm(x.name),M+260,y,z,{o:1-i*.07,max:W-M*2-430});p.text(`${nn(x.n)} 条`,W-M,y,34,{f:DI,w:600,a:'right',o:.7})})})}
+
+ if(has('people')&&P[0])add('陪伴',C.rose,C.wine,p=>{const x=P[0],n=nm(x.name),cs=[...n],mx=Math.max(...x.months,1);p.title('聊得最多的人');const lo=p.end-430,hi=p.top+100;
+  if(n=='***'){const k=p.k(.2,1.2),y=(hi+lo)/2-30;for(let i=0;i<3;i++)p.dot(W/2+(i-1)*270,y,92*ease((p.t-.25-i*.13)/.9),C.wine)}else if(cs.length<=4)p.fill(n,M-6,hi+(lo-hi-Math.min(lo-hi-60,(W-M*2)/cs.length))/2-10,W-M*2,{maxH:lo-hi-60});else p.fill(n,M-6,hi+20,W-M*2,{maxH:lo-hi-80});
+  const bw=(W-M*2)/x.months.length,base=p.end-168;x.months.forEach((v,i)=>{const h=v/mx*190*ease((p.t-.6-i*.06)/.9);p.pill(M+i*bw,base-h-6,bw*.7,h+6,v==mx?C.fire:C.wine,v==mx?1:.8);if(!many||i%4==0)p.text(many?D.ticks[i].slice(0,4):String(i+1),M+i*bw+(many?0:bw*.35),base+34,22,{f:DI,w:600,a:many?'left':'center',o:.65,d:.6})});
+  p.stats([[`${x.days} 天`,'有对话'],[`${nn(x.total)} 条`,'往来'],[`${x.streak} 天`,'最长连续'],[`${nn(x.peak)} 条`,'最多的一天']],{y:p.end+8})});
+
+ if(who&&has('people')&&P.length>=3&&P[0].months.length>=2)add('名次',C.ivory,C.ink,p=>{const l=P.slice(0,7),n=l[0].months.length,cum=l.map(x=>{let s=0;return x.months.map(v=>s+=v)}),pos=[...Array(n)].map((_,t)=>{const o=l.map((_,i)=>i).sort((a,b)=>cum[b][t]-cum[a][t]);return l.map((_,i)=>o.indexOf(i))}),y0=p.top+170,st=(p.end-y0-70)/(l.length-1),x=t=>M+20+(W-M*2-320)*t/(n-1),y=r=>y0+r*st,g=p.g,ink=[C.fire,C.coral,'#8c2437','#d98a7c','#b8707a','#6f4a53','#caa9a4'],from=l.map((_,i)=>cum[i].findIndex(v=>v>0));p.title(many?'这些年的名次':'一年里的名次');const k=p.k(.2,2.2);
+  g.save();g.beginPath();g.rect(0,0,M+40+(W-M*2-290)*k,p.H);g.clip();for(let i=l.length-1;i>=0;i--){g.strokeStyle=ink[i];g.lineWidth=i?11:18;g.lineCap=g.lineJoin='round';g.beginPath();for(let t=from[i];t<n;t++){if(t==from[i])g.moveTo(x(t),y(pos[t][i]));else{const m=(x(t-1)+x(t))/2;g.bezierCurveTo(m,y(pos[t-1][i]),m,y(pos[t][i]),x(t),y(pos[t][i]))}}g.stroke();if(from[i]>0)p.dot(x(from[i]),y(pos[from[i]][i]),15,ink[i])}g.restore();
+  l.forEach((q,i)=>{const r=pos[n-1][i];p.dot(x(n-1),y(r),i?17:23,ink[i],p.k(1.6,.5));p.text(nm(q.name),x(n-1)+42,y(r)+18,i?50:60,{max:W-M-x(n-1)-42,c:i?C.ink:C.fire,d:1.5+r*.06})});const step=Math.max(1,Math.ceil(n/12));for(let t=0;t<n;t+=step)p.text(many?`${D.ticks[t].slice(2,4)}${D.ticks[t].slice(4)}`:String(t+1),x(t),p.end+10,24,{f:DI,w:600,a:'center',o:.6,d:.3})});
+
+ {const h=D.highlights||{},lw=D.lastWord,l=[];if(h.warmest?.trend>0)l.push(['越聊越热',h.warmest.name,`${nn(h.warmest.h1)} → ${nn(h.warmest.h2)} 条`]);if(h.coolest)l.push(['慢慢安静',h.coolest.name,`${nn(h.coolest.h1)} → ${nn(h.coolest.h2)} 条`]);if(h.nightFriend)l.push(['深夜限定',h.nightFriend.name,`${h.nightFriend.night}% 的话在凌晨`]);if(h.fastest)l.push(['最让我秒回',h.fastest.name,last(h.fastest.myReply)]);if(lw?.mine.rate>50)l.push(['舍不得说再见',lw.mine.name,'总想再说一句']);if(lw?.theirs.rate>50)l.push(['陪我到最后',lw.theirs.name,'总会接住我的话']);
+ if(who&&l.length>=2)add('相处',C.coral,C.wine,p=>{const y0=p.top+100,st=(p.end-y0)/l.length;p.title('他们各有各的样子');l.forEach(([a,b,c],i)=>{const y=y0+i*st;p.rect(M,y+6,W-M*2,3,C.wine,.25);p.text(a,M,y+st*.36,36,{f:SA,w:700,c:C.cream});p.text(nm(b),M,y+st*.36+Math.min(104,st*.44),Math.min(96,st*.42),{max:W-M*2-380});p.text(c,W-M,y+st*.36+Math.min(104,st*.44),34,{f:SA,w:600,a:'right',o:.8,max:360})})})}
+
+ if(D.circles)add('圈子',C.wine,C.cream,p=>{const c=D.circles,t=c.top.find(x=>x[0]==3)||c.top.at(-1),y1=p.end-400,cy=(p.top+150+y1)/2,R=Math.min(330,(y1-p.top-150)/2),col=['#571a2d','#7d2632','#b8452f',C.coral];p.title(`${t[0]} 个人，占去我 ${t[1]}% 的私聊`);
+  c.layers.slice().reverse().forEach((x,i)=>p.dot(W/2,cy,R*[1,.76,.52,.28][i]*p.k(.1+i*.15,1.2),col[i]));c.layers.forEach((x,i)=>{const X=M+i*(W-M*2)/4;p.dot(X+12,y1+66,12,col[3-i]);p.text(['常伴左右','时常联系','偶尔问候','点头之交'][i],X+36,y1+78,32,{f:SA,w:700,max:180});p.text(nn(x.people),X,y1+190,96,{f:DI,w:700,n:x.people,max:200});p.text('人',X,y1+232,26,{f:SA,w:500,o:.7});p.text(`${x.share}%`,X,y1+320,50,{f:DI,w:700,c:C.rose});p.text('的私聊',X,y1+360,26,{f:SA,w:500,o:.7})});for(let i=0;i<Math.min(c.layers[0].people,12);i++){const a=i*2.4;p.dot(W/2+Math.cos(a)*R*.062*Math.sqrt(i)*1.05,cy+Math.sin(a)*R*.062*Math.sqrt(i)*1.05,9*p.k(.8+i*.05,.6),C.cream)}});
+
+ {const a=D.arrivals,l=a?[['初次相遇',a.fresh,x=>when(x.day)],['久别重逢',a.back,x=>`隔了 ${x.days} 天`],['渐渐安静',a.quiet,x=>`停在 ${when(x.day)}`]].filter(x=>x[1].length):[];if(who&&l.length)add('来去',C.ivory,C.ink,p=>{const cnt=l.reduce((n,x)=>n+Math.min(4,x[1].length),0),y0=p.top+100,u=Math.min(130,(p.end-y0-l.length*110)/cnt);let y=y0;p.title('有人来，有人回来');l.forEach(([t,v,f])=>{p.text(t,M,y+64,40,{c:C.fire});p.rect(M,y+86,W-M*2,3,C.rose);y+=96;v.slice(0,4).forEach(x=>{p.text(nm(x.name),M,y+u*.7,Math.min(70,u*.58),{max:560});p.text(f(x),W-M,y+u*.68,34,{f:SA,w:500,a:'right',o:.75,max:340});y+=u});y+=14})})}
+
+ if(D.sessions)add('对话',C.rose,C.wine,p=>{const Q=D.sessions,R=D.replies;p.title(many?'这些年的对话':'这一年的对话');const h=p.fill(nn(Q.count),M-6,p.top+100,W-M*2-150,{f:DI,w:700,maxH:300,n:Q.count});p.text('场',W-M,p.top+100+h,92,{a:'right'});
+  if(R){const y0=p.top+100+h+130,st=(p.end-190-y0)/5,a=R.mine,b=R.theirs,sa=sum(a)||1,sb=sum(b)||1,mx=Math.max(...a.map(v=>v/sa),...b.map(v=>v/sb)),hw=(W-M*2-250)/2;p.text('我回得多快',M,y0-24,32,{f:SA,w:700,c:C.fire});p.text('他们回得多快',W-M,y0-24,32,{f:SA,w:700,a:'right'});['1 分钟内','1–5 分钟','5–30 分钟','2 小时内','更久'].forEach((t,i)=>{const y=y0+i*st+10,k=p.k(.3+i*.08,1.1),H=Math.min(62,st*.62),wa=hw*a[i]/sa/mx*k,wb=hw*b[i]/sb/mx*k;p.pill(W/2-125-wa,y,wa,H,C.fire);p.pill(W/2+125,y,wb,H,C.wine);p.text(t,W/2,y+H/2+11,31,{f:SA,w:600,a:'center'})})}
+  p.stats([[`${nn(Q.median)} 条`,'通常一场'],[`${nn(Q.densest.n)} 条`,'最密集的一场'],...(R?[[last(R.myMedian),'我通常回复'],[last(R.theirMedian),'对方通常回复']]:[])])});
+
+ if(D.sessions){const l=[];if(D.burst)l.push([nn(D.burst.n),'条',`十分钟，和${nm(D.burst.name)}`]);if(D.unison)l.push([nn(D.unison.total),'次',`异口同声，最多的是和${nm(D.unison.name)}`]);const s=D.sessions.longest;l.push(s.secs>=3600?[(s.secs/3600).toFixed(1),'小时',`和${nm(s.name)}一场聊到底`]:[String(Math.round(s.secs/60)),'分钟',`和${nm(s.name)}一场聊到底`]);
+ if(l.length>=2)add('停不下来',C.fire,C.cream,p=>{const y0=p.top+90,st=(p.end-y0)/l.length;p.title('停不下来的时候');l.forEach(([a,b,c],i)=>{const y=y0+i*st,z=Math.min(290,st*.62),w=p.text(a,M-8,y+st*.68,z,{f:DI,w:700,max:W-M*2-190});p.g.save();p.g.font=`700 ${w}px ${DI}`;const tw=p.g.measureText(a).width;p.g.restore();p.text(b,M+tw+16,y+st*.68,72);p.text(c,M,y+st*.68+66,40,{w:700,o:.9})})})}
+
+{const wl=D.words.filter(x=>ok(x[0])).slice(0,15);if(wl.length>=6)add('口头禅',C.ivory,C.ink,p=>{p.title('我常说的词');p.text(`${nn(wl[0][1])} 次`,W-M,p.top+48,52,{f:DI,w:700,a:'right',c:C.fire});const g=p.g,mx=wl[0][1],size=k=>wl.map(([,n])=>(58+150*(n/mx)**.8)*k),flow=k=>{const z=size(k),rows=[];let r=[],w=0;wl.forEach(([t],i)=>{g.font=`900 ${z[i]}px ${SE}`;const tw=g.measureText(t).width;if(r.length&&w+tw>W-M*2){rows.push(r);r=[];w=0}r.push([t,w,z[i],i]);w+=tw+34*k});rows.push(r);return[rows,rows.reduce((h,r)=>h+Math.max(...r.map(x=>x[2]))*1.24,0)]};let k=1.5,f=flow(k);while((f[1]>p.end-p.top-100||f[0].some(r=>r.some(x=>x[2]*x[0].length>W-M*2)))&&k>.3)f=flow(k*=.95);let y=p.top+100+(p.end-p.top-100-f[1])/2;f[0].forEach(r=>{const h=Math.max(...r.map(x=>x[2]));y+=h*1.24;r.forEach(([t,x,z,i])=>p.text(t,M+x,y-h*.24,z,{c:i%4==0?C.fire:i%3==1?'#8c2437':C.ink,d:.1+i*.06,max:1e4}))})})}
+
+ {const l=D.friendWords.map(f=>[f.name,f.words.filter(x=>ok(x[0]))]).filter(x=>x[1].length);if(l.length>=2)add('只对TA说',C.rose,C.wine,p=>{const v=l.slice(0,6),y0=p.top+100,st=(p.end-y0)/v.length;p.title('有些词，只对 TA 说');v.forEach(([n,w],i)=>{const y=y0+i*st;p.rect(M,y+4,W-M*2,3,C.wine,.2);p.text(nm(n),M,y+st*.62,44,{max:300,o:.85});p.text(w[0][0],M+340,y+st*.66,Math.min(100,st*.52),{c:C.fire,max:360});w.slice(1,3).forEach((x,j)=>p.text(x[0],W-M,y+st*(w.length>2?.44+j*.3:.64),36,{a:'right',o:.7,max:230}))})})}
+
+ if(has('words')&&D.textCount>=50)add('语气',C.coral,C.wine,p=>{p.title('我说话的语气');const q=[[nn(D.laugh),'次哈哈哈',D.laugh],[nn(D.questions),'个问号',D.questions],[nn(D.exclaims),'句带感叹号',D.exclaims]],y0=p.top+90;q.forEach(([v,t,n],i)=>{const y=y0+i*158;p.text(v,M-4,y+132,150,{f:DI,w:700,n,max:560,c:i?C.wine:C.cream});p.text(t,W-M,y+126,52,{a:'right'})});
+  const ph=D.phrases.slice(0,5),em=D.emojis.slice(0,5),y1=y0+3*158+60,mx=ph[0]?.n||1,h=p.end-150-y1,st=h/Math.max(ph.length,em.length,1);p.rect(M,y1-8,W-M*2,3,C.wine,.3);const half=ph.length&&em.length?(W-M*2-60)/2:W-M*2;
+  ph.forEach((x,i)=>{const y=y1+i*st;p.text(x.name,M,y+st*.62,Math.min(46,st*.5),{max:half-130});p.text(nn(x.n),M+half,y+st*.62,40,{f:DI,w:700,a:'right'});p.pill(M,y+st*.76,half*x.n/mx*p.k(.4+i*.08,1),7,C.wine)});em.forEach(([k,n],i)=>{const X=W-M-half,y=y1+i*st;p.text(k,X,y+st*.62,Math.min(46,st*.5),{max:half-130});p.text(nn(n),W-M,y+st*.62,40,{f:DI,w:700,a:'right'});p.pill(X,y+st*.76,half*n/em[0][1]*p.k(.4+i*.08,1),7,C.cream)});
+  p.stats([[`${D.avgLen} 字`,'平均每句'],[`${nn(D.maxLen)} 字`,'最长的一句'],[big(D.textCount),'条文字']])});
+
+ if(D.topics)add('话题',C.wine,C.cream,p=>{const l=D.topics.rank.slice(0,6),mx=l[0][2];p.title(`${Y}，我最爱聊`);p.text(`${l[0][2]}%`,W-M,p.top+48,56,{f:DI,w:700,a:'right',c:C.coral});const h=p.fill(l[0][0],M-8,p.top+100,W-M*2,{maxH:p.H>1500?480:370,c:C.coral,d:.2}),y0=p.top+100+h+50,r=l.slice(1),st=(p.end-y0)/Math.max(r.length,1);r.forEach(([n,,v],i)=>{const y=y0+i*st;p.text(n,M,y+st*.62,Math.min(86,st*.58),{d:.4+i*.1});p.pill(M+240,y+st*.46,(W-M*2-400)*v/mx*p.k(.5+i*.1,1.2),16,C.rose,.8);p.text(`${v}%`,W-M,y+st*.6,46,{f:DI,w:700,a:'right',d:.5+i*.1})})});
+
+ {const f=D.topics?.friends||[];if(who&&f.length>=3)add('和谁聊什么',C.ivory,C.ink,p=>{const l=f.slice(0,7),y0=p.top+100,st=(p.end-y0)/l.length;p.title('和谁，聊什么');l.forEach((x,i)=>{const y=y0+i*st;p.rect(M,y+4,W-M*2,3,C.rose,.7);p.text(nm(x.name),M,y+st*.66,Math.min(66,st*.42),{max:420});p.text(x.topic,M+470,y+st*.68,Math.min(92,st*.56),{c:C.fire});p.text(`${x.share}%`,W-M,y+st*.66,52,{f:DI,w:700,a:'right'})})})}
+
+ if(D.topics&&D.topics.months.filter(m=>sum(Object.values(m))).length>=4)add('话题四季',C.fire,C.cream,p=>{const l=D.topics.rank.slice(0,7).map(x=>x[0]),ms=D.topics.months,mx=Math.max(...l.flatMap(n=>ms.map(m=>m[n]||0)),1),y0=p.top+130,X0=M+130,cw=(W-M-X0)/12,st=(p.end-60-y0)/l.length,R=Math.min(cw*.62,st*.46);p.title('话题跟着季节走');l.forEach((n,i)=>{const y=y0+(i+.5)*st,pk=Math.max(...ms.map(m=>m[n]||0));p.text(n,M,y+16,46);ms.forEach((m,j)=>{const v=m[n]||0;if(v)p.dot(X0+(j+.5)*cw,y,Math.max(4,R*Math.sqrt(v/mx))*p.k(.2+i*.05+j*.05,.9),v==pk?C.cream:'#f08a78',v==pk?1:.75)})});for(let j=0;j<12;j++)p.text(String(j+1),X0+(j+.5)*cw,p.end,28,{f:DI,w:600,a:'center',o:.75,d:.2})});
+
+ if(D.moods)add('心情',C.coral,C.wine,p=>{const m=D.moods,pts=m.months.map((v,i)=>v==null?null:[i,v]).filter(Boolean);p.title('我的情绪底色');const h=p.fill(`${m.bright}%`,M-8,p.top+100,W-M*2,{f:DI,w:700,maxH:p.H>1500?460:350,n:m.bright});p.text('是明亮的',W-M,p.top+48,52,{a:'right',c:C.cream});
+  const y1=p.top+100+h+120,y2=p.end-250,x=i=>M+(W-M*2)*i/11,lo=Math.min(...pts.map(q=>q[1])),hi=Math.max(...pts.map(q=>q[1])),y=v=>y2-(v-lo)/Math.max(1,hi-lo)*(y2-y1),g=p.g;
+  if(pts.length>2){const kk=p.k(.7,1.8);g.save();g.beginPath();g.rect(0,0,M+(W-M*2)*kk+14,p.H);g.clip();g.strokeStyle=C.wine;g.lineWidth=7;g.lineJoin=g.lineCap='round';g.beginPath();pts.forEach(([i,v],j)=>{if(!j)return g.moveTo(x(i),y(v));const[a,b]=pts[j-1],cx=(x(a)+x(i))/2;g.bezierCurveTo(cx,y(b),cx,y(v),x(i),y(v))});g.stroke();pts.forEach(([i,v])=>{if(v==hi||v==lo)p.dot(x(i),y(v),15,v==hi?C.cream:C.wine)});g.restore();const qh=pts.find(z=>z[1]==hi),ql=pts.find(z=>z[1]==lo),R=ql[0]>8;p.text(`${hi}%`,x(qh[0]),y(hi)-34,34,{f:DI,w:700,a:qh[0]?qh[0]>10?'right':'center':'left',c:C.cream,d:1.6});if(lo<hi)p.text(`${lo}%`,x(ql[0])+(R?-70:70),y(lo)+12,34,{f:DI,w:700,a:R?'right':'left',d:1.6});for(let i=0;i<12;i++)p.text(String(i+1),x(i),y2+58,24,{f:DI,w:600,a:'center',o:.65,d:.6})}
+  p.stats(m.rank.slice(0,4).map(r=>[`${Math.round(r[2])}%`,r[0]]))});
+
+ {const f=D.moods?.friends||[];if(who&&f.length>=3)add('最开心',C.rose,C.wine,p=>{p.title('和谁讲话，最开心');p.text(`100 句里 ${Math.round(f[0].joy)} 句在笑`,W-M,p.top+46,34,{f:SA,w:700,a:'right',c:C.fire});const h=p.fill(nm(f[0].name),M-8,p.top+110,W-M*2,{maxH:340,c:C.fire}),l=f.slice(1,7),y0=p.top+110+h+60,st=(p.end-y0)/l.length;l.forEach((x,i)=>{const y=y0+i*st;p.text(nm(x.name),M,y+st*.56,Math.min(72,st*.46),{max:W-M*2-200});p.text(`${Math.round(x.joy)}%`,W-M,y+st*.56,50,{f:DI,w:700,a:'right'});p.pill(M,y+st*.74,W-M*2,9,C.wine,.16);p.pill(M,y+st*.74,(W-M*2)*x.joy/f[0].joy*p.k(.4+i*.08,1.1),9,C.wine)})})}
+
+ if(D.hanzi&&ok(D.hanzi.char))add('年度汉字',C.fire,C.cream,p=>{const z=D.hanzi,k=p.k(0,1.6);p.g.save();p.g.translate(W/2,p.H/2);p.g.scale(1.25-.25*k,1.25-.25*k);p.text(z.char,0,p.H*.27,1180,{a:'center',max:1e4,c:C.deep,d:0});p.g.restore();p.title(many?'最像我的汉字':'我的年度汉字');p.text(z.char,M-14,p.end-190,400,{max:1e4});p.text(`${nn(z.n)} 次`,W-M,p.end-196,110,{f:DI,w:700,a:'right',n:z.n});
+  z.next.filter(ok).slice(0,5).forEach((c,i)=>p.text(c,M+i*150,p.end-10,82,{o:.9-i*.12}))});
+
+ const mw=D.monthWords.map((l,i)=>[D.slots[i],(l.find(x=>ok(x[0]))||[])[0]]).filter(x=>x[1]);
+ if(mw.length>=(many?2:4))add('月度词',C.wine,C.cream,p=>{const one=mw.length<=6,rows=one?mw.length:Math.ceil(mw.length/2),y0=p.top+90,st=(p.end-y0)/rows,ct=m=>sum(D.months[D.slots.indexOf(m)]),pad=many?120:66,mx=Math.max(...mw.map(x=>ct(x[0])));p.title(many?'每一年，留下一个词':'每个月，留下一个词');mw.forEach(([m,w],i)=>{const x=i>=rows?W/2+16:M,y=y0+(i%rows)*st,cw=one?W-M*2:W/2-M-30;p.text(String(m),x,y+st*.6,38,{f:DI,w:600,c:C.coral});p.text(w,x+pad,y+st*.62,Math.min(90,Math.min(st,200)*.5),{max:cw-pad});p.pill(x+pad,y+st*.78,(cw-pad)*ct(m)/mx*p.k(.5+i*.05,1),7,C.rose,.6)})});
+
+ if(has('people')&&P.length>=3)add('前五',C.ivory,C.ink,p=>{const l=P.slice(0,5),y0=p.top+100,st=(p.end-y0)/l.length;p.title('谢谢你们');l.forEach((x,i)=>{const y=y0+i*st;p.text(nm(x.name),M,y+st*.56,Math.min(104,st*.5),{max:W-M*2-260,c:i?C.ink:C.fire});p.text(nn(x.total),W-M,y+st*.56,64,{f:DI,w:700,a:'right',n:x.total});const w=(W-M*2)*x.total/l[0].total*p.k(.4+i*.12,1.2),s=x.sent/x.total;p.pill(M,y+st*.72,w,18,C.rose);p.pill(M,y+st*.72,w*s,18,C.fire)})});
+
+ if(D.badges.length>=2)add('勋章',C.ivory,C.ink,p=>{const l=D.badges.slice(0,6),y0=p.top+90,st=(p.end-y0)/l.length;p.title(many?'这些年的我':'今年的我');p.text(`${D.badges.length} 枚勋章`,W-M,p.top+48,52,{a:'right',c:C.fire});
+  l.forEach((b,i)=>{const y=y0+i*st,k=p.k(.25+i*.12,1.1),r=st*.3,cx=M+r,cy=y+st*.5,g=p.g,n=8+i%5*2;g.save();g.translate(cx,cy);g.rotate((1-k)*-2);g.scale(k,k);for(let j=0;j<n;j++){g.save();g.rotate(j/n*Math.PI*2);g.fillStyle=C.fire;g.beginPath();g.ellipse(0,-r*.68,r*2.6/n,r*.36,0,0,7);g.fill();g.restore()}g.restore();p.dot(cx,cy,r*.62*k,C.fire);p.dot(cx,cy,r*.2*k,C.ivory);
+   p.text(b.title,M+r*2+44,y+st*.5,Math.min(76,st*.38),{});p.text(b.line.replace('{name}',b.name?nm(b.name):''),M+r*2+46,y+st*.5+48,29,{f:SA,w:500,o:.72,max:W-M*2-r*2-50})})});
+
+ {const l=[];if(D.chars>=8000)l.push([nn(Math.round(D.chars/800)),'页稿纸','写满我打过的字']);if(D.chars*.005>=400)l.push([(D.chars*.005/400).toFixed(1),'圈操场','把这些字排成一行']);if(D.callSecs>=14400)l.push([nn(Math.round(D.callSecs/7200)),'场电影','和打电话的时间一样长']);if(l.length<3&&D.sent>=300)l.push([nn(Math.round(D.sent/D.activeDays)),'句','平均每天说的话']);
+ if(l.length>=2)add('摊开',C.coral,C.wine,p=>{const y0=p.top+90,st=(p.end-y0)/l.length;p.title(`把${Y}摊开`);l.forEach(([a,b,c],i)=>{const y=y0+i*st,z=p.text(a,M-8,y+st*.68,Math.min(300,st*.64),{f:DI,w:700,max:W-M*2-320,c:C.cream});p.g.save();p.g.font=`700 ${z}px ${DI}`;const tw=p.g.measureText(a).width;p.g.restore();p.text(b,M+tw+18,y+st*.68,76);p.text(c,M,y+st*.68+66,40,{w:700,o:.9})})})}
+
+ if(has('more')){const G=D.groups.slice(0,6),c=D.calls;if(who&&G.length>=2)add('群聊',C.wine,C.cream,p=>{p.title('最常出没的群');list(p,G.map(x=>[nm(x.name),nn(x.sent),x.sent/G[0].sent]),{c:C.coral,size:76})});
+  if(who&&c&&c.people.length>=2)add('电话',C.ivory,C.ink,p=>{const l=c.people.slice(0,6);p.title('和谁打的电话最久');list(p,l.map(x=>[nm(x.name),last(x.secs),x.secs/l[0].secs,`${nn(x.n)} 次`]),{size:84})});
+  const m=[['红包和转账，发出',D.redSent+D.transSent],['红包和转账，收到',D.redRecv+D.transRecv],['撤回的消息',D.recalls],['语音',D.voiceCount],['戳一戳',D.pats],['图片',(D.kinds.find(x=>x[0]=='图片')||[0,0])[1]],['表情包',(D.kinds.find(x=>x[0]=='表情包')||[0,0])[1]]].filter(x=>x[1]).slice(0,7);
+  if(m.length>=3)add('往来',C.rose,C.wine,p=>{const y0=p.top+90,st=(p.end-y0)/m.length;p.title('文字之外');m.forEach(([t,v],i)=>{const y=y0+i*st;p.rect(M,y+4,W-M*2,3,C.wine,.2);p.text(t,M,y+st*.62,44,{max:500});p.text(nn(v),W-M,y+st*.72,Math.min(128,st*.66),{f:DI,w:700,a:'right',n:v,c:i%2?C.wine:C.fire})})})}
+
+ add('全年',C.wine,C.cream,p=>{const v=days.map(d=>d.said).filter(Boolean).sort((a,b)=>a-b),q=[.2,.4,.6,.8].map(k=>v[Math.floor(v.length*k)]||0),ramp=['#571a2d','#8c332f','#b8452f','#dc5a3e','#f58a6e','#ffd3c5'],n=p.H>1500?17:21,s=(W-M*2)/n,y0=p.top+92;p.title('每一天，都算数');
+  days.forEach((d,i)=>{const x=d.said;p.dot(M+s*(i%n+.5),y0+s*(Math.floor(i/n)+.5),s*.38*ease((p.t-.2-i/days.length*1.4)/.6),ramp[x?1+q.filter(k=>x>k).length:0])});
+  p.stats([[big(D.sent),'说'],[big(D.recvPrivate),'听'],[`${D.activeDays} 天`,'有话说'],[`${D.streak} 天`,'最长连续']])});
+ return out}
+
+/* 默认选九张，凑满一组九宫格 */
+const NINE=['封面','MBTI','陪伴','话题','最开心','语气','年度汉字','月度词','心情','画像','作息','勋章','巅峰','前五','全年'];
+const pick=l=>{const s=NINE.map(id=>l.find(p=>p.id==id)).filter(Boolean),keep=new Set(s.slice(0,9));if(l.length>9&&!keep.has(l.at(-1))){keep.delete(s[8]);keep.add(l.at(-1))}return l.map(p=>keep.has(p))};
+/* bare：背景与声纹已由片头画好，只画文字 */
+function frame(g,H,page,t,year,bare){g.save();if(!bare){g.fillStyle=page.bg;g.fillRect(0,0,W,H)}const p=new Pen(g,H,page,t);p.bare=bare;g.save();page.draw(p);g.restore();p.brand(year);g.restore()}
+/* scale 小于 1 时画缩略图：三十多张原尺寸画布会占掉几百 MB 内存，手机撑不住 */
+function paint(cv,page,year,scale=1){cv.width=W*scale;cv.height=1440*scale;const g=cv.getContext('2d');g.scale(scale,scale);frame(g,1440,page,1e9,year)}
+
+/* 仅存储、不压缩的 ZIP（PNG 本身已压缩） */
+const crcT=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^c>>>8;return~c>>>0};
+function zip(files){
+ const enc=new TextEncoder(),now=new Date(),dt=(now.getFullYear()-1980)<<9|now.getMonth()+1<<5|now.getDate(),tm=now.getHours()<<11|now.getMinutes()<<5,parts=[],dir=[];let off=0,dl=0;
+ for(const[name,data]of files){const n=enc.encode(name),c=crc(data),core=v=>{v.setUint16(0,20,true);v.setUint16(2,0x800,true);v.setUint16(4,0,true);v.setUint16(6,tm,true);v.setUint16(8,dt,true);v.setUint32(10,c,true);v.setUint32(14,data.length,true);v.setUint32(18,data.length,true);v.setUint16(22,n.length,true)};
+  const l=new Uint8Array(30);new DataView(l.buffer).setUint32(0,0x04034b50,true);core(new DataView(l.buffer,4));
+  const h=new Uint8Array(46),hv=new DataView(h.buffer);hv.setUint32(0,0x02014b50,true);hv.setUint16(4,20,true);core(new DataView(h.buffer,6));hv.setUint32(42,off,true);
+  parts.push(l,n,data);dir.push(h,n);off+=30+n.length+data.length;dl+=46+n.length}
+ const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,dl,true);v.setUint32(16,off,true);
+ return new Blob([...parts,...dir,e],{type:'application/zip'})}
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+const png=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+return{cover,W,C,SE,DI,SA,ease,mark,pages,pick,frame,paint,png,zip,save}})();
+
+</script>
+<script>
+/* 年报视频：把画报的画面逐帧画出来，用浏览器自带的 WebCodecs 编成 1080×1920 的 MP4。
+   配乐由代码合成，没有版权问题。全部在本机完成。 */
+const Film=(()=>{
+const W=1080,H=1920,FPS=30,BEAT=60/115,HOLD=BEAT*6,OPEN=BEAT*10,BLOOM=BEAT*4,CUT=.7,TAIL=BEAT*7,V='avc1.640028',A='mp4a.40.2',RATE=48000;
+const supported=()=>'VideoEncoder'in window&&'VideoFrame'in window;
+
+/* ---- MP4 封装 ---- */
+const u8=(...a)=>new Uint8Array(a),u16=n=>u8(n>>8&255,n&255),u32=n=>u8(n>>>24,n>>>16&255,n>>>8&255,n&255),str=s=>new TextEncoder().encode(s);
+const cat=l=>{const o=new Uint8Array(l.reduce((s,b)=>s+b.length,0));let i=0;for(const b of l){o.set(b,i);i+=b.length}return o};
+const box=(t,...c)=>{const b=cat(c);return cat([u32(b.length+8),str(t),b])},full=(t,v,f,...c)=>box(t,u8(v,f>>16&255,f>>8&255,f&255),...c),zero=n=>new Uint8Array(n);
+const MATRIX=cat([u32(65536),zero(12),u32(65536),zero(12),u32(1<<30)]);
+function track(k,offsets){
+ const v=k.kind=='video',n=k.samples.length,runs=[];k.samples.forEach(s=>{const r=runs.at(-1);r&&r[1]==s.dur?r[0]++:runs.push([1,s.dur])});
+ const total=k.samples.reduce((s,x)=>s+x.dur,0),ms=Math.round(total/k.scale*1000);
+ const entry=v?box('avc1',zero(6),u16(1),zero(16),u16(k.w),u16(k.h),u32(0x480000),u32(0x480000),zero(4),u16(1),zero(32),u16(24),u16(65535),box('avcC',k.desc))
+  :box('mp4a',zero(6),u16(1),zero(8),u16(2),u16(16),zero(4),u32(k.scale*65536>>>0),(()=>{const d=k.desc,dsi=cat([u8(5,d.length),d]),dec=cat([u8(4,13+dsi.length,0x40,0x15,0,0,0),u32(128000),u32(128000),dsi]);return full('esds',0,0,u8(3,3+dec.length+3),u16(1),u8(0),dec,u8(6,1,2))})());
+ const stbl=box('stbl',full('stsd',0,0,u32(1),entry),full('stts',0,0,u32(runs.length),...runs.flatMap(r=>r.map(u32))),
+  ...(v?[(()=>{const key=k.samples.flatMap((s,i)=>s.key?[i+1]:[]);return full('stss',0,0,u32(key.length),...key.map(u32))})()]:[]),
+  full('stsc',0,0,u32(k.chunks.length),...k.chunks.flatMap((c,i)=>[u32(i+1),u32(c.length),u32(1)])),full('stsz',0,0,u32(0),u32(n),...k.samples.map(s=>u32(s.data.length))),full('stco',0,0,u32(offsets.length),...offsets.map(u32)));
+ return{ms,box:box('trak',full('tkhd',0,3,zero(8),u32(k.id),zero(4),u32(ms),zero(12),u16(v?0:256),zero(2),MATRIX,u32(v?k.w*65536>>>0:0),u32(v?k.h*65536>>>0:0)),
+  box('mdia',full('mdhd',0,0,zero(8),u32(k.scale),u32(total),u16(0x55c4),zero(2)),full('hdlr',0,0,zero(4),str(v?'vide':'soun'),zero(12),str('WeYear\0')),
+   box('minf',v?full('vmhd',0,1,zero(8)):full('smhd',0,0,zero(4)),box('dinf',full('dref',0,0,u32(1),full('url ',0,1))),stbl)))}}
+function mux(tracks){
+ /* 每秒一个数据块，音视频交错；索引放在最前，便于边下边播 */
+ tracks.forEach(k=>{k.chunks=[];let t=0;for(const s of k.samples){const i=Math.floor(t/k.scale);(k.chunks[i]??=[]).push(s);t+=s.dur}k.chunks=k.chunks.filter(Boolean)});
+ const order=[];for(let i=0;i<Math.max(...tracks.map(k=>k.chunks.length));i++)tracks.forEach((k,j)=>k.chunks[i]&&order.push([j,k.chunks[i]]));
+ const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41')),build=base=>{const off=tracks.map(()=>[]);let p=base;for(const[j,c]of order){off[j].push(p);p+=c.reduce((s,x)=>s+x.data.length,0)}const t=tracks.map((k,j)=>track(k,off[j]));
+  return box('moov',full('mvhd',0,0,zero(8),u32(1000),u32(Math.max(...t.map(x=>x.ms))),u32(65536),u16(256),zero(10),MATRIX,zero(24),u32(tracks.length+1)),...t.map(x=>x.box))};
+ const size=build(0).length,moov=build(ftyp.length+size+8),body=order.flatMap(([,c])=>c.map(s=>s.data));
+ return new Blob([ftyp,moov,u32(body.reduce((s,b)=>s+b.length,8)),str('mdat'),...body],{type:'video/mp4'})}
+
+/* ---- 配乐：低音与中频的律动。115 BPM，每幕六拍，换幕正好落在重拍上。
+   音符都在中低音区并做了低通，没有清脆的高频敲击。bars 为 [起始秒, 段落] ---- */
+/* 乐器：分享视频与宣传片共用同一套音色 */
+function band(c,sec,beat){
+ const hz=m=>440*2**((m-69)/12),mix=c.createGain(),soft=c.createBiquadFilter(),cmp=c.createDynamicsCompressor(),up=c.createGain(),lim=c.createDynamicsCompressor();
+ soft.type='lowpass';soft.frequency.value=5200;soft.Q.value=.3;cmp.threshold.value=-17;cmp.ratio.value=3;cmp.attack.value=.012;cmp.release.value=.16;up.gain.value=1.75;lim.threshold.value=-2.5;lim.ratio.value=20;lim.knee.value=0;lim.attack.value=.001;lim.release.value=.09;mix.connect(soft).connect(cmp).connect(up).connect(lim).connect(c.destination);
+ let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,nb=c.createBuffer(1,RATE*2,RATE),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=rnd()*2-1;
+ const ir=c.createBuffer(2,RATE*2.2,RATE);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let y=0;for(let i=0;i<d.length;i++){y+=((rnd()*2-1)-y)*.28;d[i]=y*(1-i/d.length)**2.6*2}}
+ const verb=c.createConvolver(),wet=c.createGain(),bus=c.createGain();verb.buffer=ir;wet.gain.value=.34;verb.connect(wet).connect(mix);bus.connect(mix);bus.connect(verb);/* bus 随底鼓起伏 */
+ const env=(p,t,a,v,l)=>{p.setValueAtTime(.0001,t);p.linearRampToValueAtTime(v,t+a);p.exponentialRampToValueAtTime(.0001,t+l)};
+ const tone=(m,t,l,v,{type='sine',a=.008,cut=1200,to=.35,pan=0,out=bus,det=0}={})=>{if(t<0||t>=sec)return;const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();o.type=type;o.frequency.value=hz(m);o.detune.value=det;f.type='lowpass';f.frequency.setValueAtTime(cut,t);f.frequency.exponentialRampToValueAtTime(Math.max(120,cut*to),t+l);p.pan.value=pan;env(g.gain,t,a,v,l);o.connect(f).connect(g).connect(p).connect(out);o.start(t);o.stop(t+l+.05)};
+ const air=(t,l,v,f0,f1,{q=.8,type='bandpass',a=.004,out=mix}={})=>{if(t<0||t>=sec)return;const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=nb;n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+l);env(g.gain,t,a,v,l);n.connect(f).connect(g).connect(out);n.start(t,rnd());n.stop(t+l+.05)};
+ const kick=(t,v=.46)=>{if(t>=sec)return;const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(128,t);o.frequency.exponentialRampToValueAtTime(46,t+.09);env(g.gain,t,.003,v,.3);o.connect(g).connect(mix);o.start(t);o.stop(t+.35);bus.gain.setValueAtTime(.42,t);bus.gain.linearRampToValueAtTime(1,t+beat*.62)};
+ const clap=(t,v=.21)=>{[0,.011,.023].forEach((d,i)=>air(t+d,.09+i*.05,v*(i==2?1:.6),1250,900,{q:1.1}));air(t,.2,v*.35,1700,900,{out:verb})},shake=(t,v)=>air(t,.07,v,3300,2700,{q:.9,a:.014});
+ const boom=(t,v)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(84,t);o.frequency.exponentialRampToValueAtTime(31,t+1);env(g.gain,t,.005,v,2.1);o.connect(g).connect(mix);o.start(t);o.stop(t+2.2)};
+ /* 暖色电钢：基音加一点柔和的二次谐波 */
+ const keys=(ms,t,l,v)=>ms.forEach((m,i)=>{const p=(i/(ms.length-1)-.5)*.8;tone(m,t+i*.004,l,v,{cut:1500,pan:p,a:.01});tone(m,t+i*.004,l*.7,v*.5,{type:'triangle',cut:900,pan:-p,a:.012});tone(m+12,t,l*.35,v*.13,{cut:1300,pan:p})});
+ const pad=(ms,t,l,v)=>ms.forEach((m,i)=>[-6,7].forEach((d,j)=>tone(m,t,l,v,{type:'sawtooth',cut:620,to:.8,a:l*.35,det:d,pan:(j?1:-1)*(.3+i*.12)})));
+ return{mix,bus,tone,air,kick,clap,shake,boom,keys,pad}}
+/* Am9 – Fmaj7 – Cmaj9 – G6，根音与和声都压在中低区 */
+ const CH=[[33,[52,55,59,60]],[29,[52,53,57,60]],[36,[52,55,59,62]],[31,[50,55,59,64]]];
+/* 一幕六拍的律动：切分的贝斯、和弦与拍手。rest 时底鼓让出前半，留一次呼吸 */
+function groove(B,t,at,[root,ms],k,{rest=false,len=6}={}){
+ const{tone,bus,kick,clap,shake,keys,pad}=B;
+ for(let i=rest?3:0;i<len;i++)kick(t+at(i));for(let i=rest?5:1;i<len;i+=2)clap(t+at(i));for(let i=0;i<len*2;i++)shake(t+at(i*.5+(i%2?.06:0)),i%2?.042:.016);
+ [[0,.42,0],[.75,.22,0],[1.5,.36,12],[2.25,.2,0],[2.5,.3,7],[3.5,.4,0],[4.25,.22,12],[4.5,.3,0],[5.25,.2,7],[5.5,.3,10],[6.25,.22,0],[6.75,.3,12],[7.5,.3,7]].forEach(([n,l,d])=>{if(n>=len||rest&&n<2.5&&n)return;tone(root+d,t+at(n),l,.13,{out:bus,cut:300,to:.6});tone(root+12+d,t+at(n),l,.19,{type:'sawtooth',cut:640,to:.3});tone(root+12+d,t+at(n),l,.12,{type:'triangle',cut:900,to:.4})});
+ (rest?[[0,3]]:[[0,.62],[1.5,.4],[2.75,.5],[4,.42],[4.75,.6],[6.5,.5]]).forEach(([n,l],i)=>n<len&&keys(ms,t+at(n),at(l)+.2,i?.2:.26));pad(ms,t,at(len)*1.12,.045);
+ if(k%2)[[1,2],[1.75,3],[3.25,1],[5,2],[6.25,3]].forEach(([n,i])=>n<len&&tone(ms[i],t+at(n),.46,.26,{type:'triangle',cut:1000,pan:n%2?.35:-.35}))}
+/* 每一幕的律动只有八种不同的写法，各渲染一次就够；余音留 2.6 秒，自然落进下一幕 */
+const TAILS=2.6,part=async(sec,play)=>{const c=new OfflineAudioContext(2,Math.ceil(sec*RATE),RATE);play(band(c,sec,BEAT));return c.startRendering()};
+async function bars(n,rise){const at=x=>x*BEAT,made=new Map(),id=k=>k%4+(k%5==4?'r':''),need=[...new Map([...Array(n).keys()].map(k=>[id(k),k])).values()];
+ await Promise.all(need.map(async k=>made.set(id(k),await part(HOLD+TAILS,B=>{B.boom(0,.12);groove(B,0,at,CH[k%4],k,{rest:k%5==4});if(rise&&k%4==3)[5,5.25,5.5,5.75].forEach((x,i)=>B.air(at(x),.09,.05+i*.025,700,500))}))));return k=>made.get(id(k))}
+/* 把各段叠进一条音轨。ring 时首尾相接 */
+function lay(sec,list,ring){const total=Math.round(sec*RATE),out=new AudioBuffer({numberOfChannels:2,length:total,sampleRate:RATE});let peak=0;
+ for(let ch=0;ch<2;ch++){const o=out.getChannelData(ch);for(const[at,b]of list){const d=b.getChannelData(ch),t=Math.round(at*RATE);for(let i=0;i<d.length;i++){const j=t+i;if(j<total)o[j]+=d[i];else if(ring)o[j%total]+=d[i];else break}}for(let i=0;i<total;i++)peak=Math.max(peak,Math.abs(o[i]))}
+ if(peak>.98)for(let ch=0;ch<2;ch++){const o=out.getChannelData(ch);for(let i=0;i<total;i++)o[i]*=.98/peak}return out}
+/* 分享视频配乐，115 BPM，换幕落在重拍。卡片选得再多，也只是把律动接下去 */
+async function music(n){
+ const at=x=>x*BEAT,end=OPEN+n*HOLD,sec=end+TAIL;
+ const[bar,head,tail]=await Promise.all([bars(n,true),
+  /* 片头：定格 → 收拢 → 一点 → 绽放 */
+  part(OPEN+TAILS,B=>{const{mix,tone,air,kick,clap,boom,keys,pad}=B;keys(CH[0][1],0,at(3.4),.24);tone(45,0,at(3),.12,{out:mix,cut:400});pad(CH[0][1],0,at(4.6),.05);air(at(1),at(3),.13,260,1900,{a:at(2.85),q:1});air(at(3.1),at(.85),.06,900,2400,{a:at(.8),q:.8});
+   boom(at(4),.42);keys(CH[2][1],at(4),at(3),.3);pad(CH[2][1],at(4),at(6.4),.06);tone(36,at(4),at(5),.12,{out:mix,cut:300});[5.5,6.5,7,8,8.5,9,9.5].forEach((x,i)=>tone([48,55,60,48,55,60,64][i],at(x),.42,.26,{type:'triangle',cut:850}));[8,9].forEach(x=>kick(at(x),.36));clap(at(9.5),.2);air(at(8),at(2),.08,400,2400,{a:at(1.9)})}),
+  /* 收尾：一个和弦慢慢落下 */
+  part(TAIL,B=>{const{mix,tone,boom,keys,pad}=B;boom(0,.4);keys([45,52,55,59,60],0,TAIL*1.05,.32);pad(CH[0][1],0,TAIL,.06);tone(33,0,TAIL,.14,{out:mix,cut:240});mix.gain.setValueAtTime(1,TAIL-1.3);mix.gain.linearRampToValueAtTime(.0001,TAIL-.03)})]);
+ return lay(sec,[[0,head],...Array.from({length:n},(_,k)=>[OPEN+k*HOLD,bar(k)]),[end,tail]])}
+/* 年报的背景音乐：与分享视频同一段律动，二十幕一轮，首尾相接 */
+async function loop(){const n=20,bar=await bars(n);return lay(n*HOLD,Array.from({length:n},(_,k)=>[k*HOLD,bar(k)]),true)}
+async function encodeAudio(source){
+ if(!('AudioEncoder'in window))return null;const cfg={codec:A,sampleRate:RATE,numberOfChannels:2,bitrate:128000};if(!(await AudioEncoder.isConfigSupported(cfg).catch(()=>({}))).supported)return null;
+ const buf=await source,k={kind:'audio',scale:RATE,samples:[]};let err;const e=new AudioEncoder({output:(ch,m)=>{if(m?.decoderConfig?.description)k.desc=new Uint8Array(m.decoderConfig.description).slice();const d=new Uint8Array(ch.byteLength);ch.copyTo(d);k.samples.push({data:d,dur:1024,key:true})},error:x=>err=x});
+ e.configure(cfg);const L=buf.getChannelData(0),R=buf.getChannelData(1),N=4800;for(let i=0;i<L.length&&!err;i+=N){const n=Math.min(N,L.length-i),d=new Float32Array(n*2);d.set(L.subarray(i,i+n));d.set(R.subarray(i,i+n),n);const a=new AudioData({format:'f32-planar',sampleRate:RATE,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/RATE*1e6),data:d});e.encode(a);a.close()}
+ await e.flush();e.close();return err||!k.desc?null:k}
+
+/* ---- 画面 ---- */
+/* 片头总是封面；之后就是选中的画报，按年报里的顺序。ids 省略时用默认的九张 */
+const span=n=>OPEN+n*HOLD+TAIL,length=n=>Math.round(span(Math.max(0,n)));
+function story(D,mode,ids){
+ const all=Posters.pages(D,mode),keep=Posters.pick(all),scenes=all.filter((p,i)=>!i||(ids?ids.includes(p.id):keep[i])),{C,ease,SE,DI,SA}=Posters,nn=x=>Number(x).toLocaleString('zh-CN');
+ const last={bg:C.fire,fg:C.cream},sec=span(scenes.length-1),io=u=>{u=Math.min(1,Math.max(0,u));return u*u*u*(u*(u*6-15)+10)};
+ const tail=(g,t)=>{const k=ease(t/1.3),u=ease((t-.35)/1);g.fillStyle=last.bg;g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2-190);g.rotate((1-k)*1.4);Posters.mark(g,0,0,210*k,C.cream,C.rose);g.restore();g.globalAlpha=u;g.fillStyle=C.cream;g.textAlign='center';g.font=`700 150px ${DI}`;g.fillText('WeYear',W/2,H/2+190+(1-u)*50);g.font=`700 44px ${SE}`;g.fillText(`我的 ${D.title}，说完了`,W/2,H/2+280+(1-u)*50);g.globalAlpha=1};
+ /* 逐字从遮罩里进出：in 为进度 0–1，out 为离场进度 0–1 */
+ const line=(g,s,y,size,{f=SE,w=900,c=C.cream,out=0,max=W-150,gap=0}={})=>{g.save();g.font=`${w} ${size}px ${f}`;let tw=g.measureText(s).width;if(tw>max){size*=max/tw;g.font=`${w} ${size}px ${f}`}g.textAlign='left';g.fillStyle=c;const ch=[...s],ws=ch.map(x=>g.measureText(x).width+gap);let x=(W-ws.reduce((a,b)=>a+b,0)+gap)/2;ch.forEach((k,i)=>{const u=io((out*1.5-i/ch.length*.5));if(u<1){g.save();g.beginPath();g.rect(x-4,y-size*1.02,ws[i]+8,size*1.34);g.clip();g.globalAlpha=1-u*u;g.fillText(k,x,y-u*size*1.15);g.restore()}x+=ws[i]});g.restore()};
+ const ring=(g,x,y,S,o)=>{g.save();g.translate(x-S/2,y-S/2);Kit.disc(g.canvas,D,{size:S,labels:false,...o});g.restore()};
+ /* 片头。第 0 帧就是一张完整的封面，分享出去的缩略图即为它；
+    随后声纹收拢成一点，在重拍上重新绽放，滑到第一幕的位置 */
+ const CX=W/2,CY=790,open=(g,t)=>{const hold=BEAT*.9,shut=io((t-hold)/(BEAT*2.35)),glow=g.createRadialGradient(CX,CY,0,CX,CY,1050);g.fillStyle=C.wine;g.fillRect(0,0,W,H);glow.addColorStop(0,'rgba(176,34,48,.42)');glow.addColorStop(1,'rgba(67,10,29,0)');g.globalAlpha=t<BLOOM?1:1-io((t-BLOOM)/1.6);g.fillStyle=glow;g.fillRect(0,0,W,H);g.globalAlpha=1;
+  if(t<BLOOM){const out=io((t-hold*.7)/(BEAT*1.6)),S=1560*(1-shut*.94);if(shut<1){g.save();g.translate(CX,CY);g.rotate(shut*shut*2.6);g.translate(-CX,-CY);ring(g,CX,CY,S,{progress:1.0001-shut*.35,inner:.52,time:t+3});g.restore()}
+   const p=io((shut-.8)/.2);if(p>0){const br=1+.35*Math.sin((t-hold)*9),q=1-io((t-BLOOM+.12)/.12)*.2,rr=15*p*br*q,h=g.createRadialGradient(CX,CY,0,CX,CY,rr*9);h.addColorStop(0,'rgba(255,170,140,.6)');h.addColorStop(1,'rgba(240,96,63,0)');g.fillStyle=h;g.fillRect(CX-rr*9,CY-rr*9,rr*18,rr*18);g.fillStyle='#ffe3d8';g.beginPath();g.arc(CX,CY,rr,0,7);g.fill()}
+   line(g,'我的聊天年报',CY-128,62,{out});line(g,D.title,CY+118,D.title.length>4?170:290,{f:DI,w:700,out,max:690});line(g,`${nn(D.sent)} 句话`,1566,104,{f:DI,w:700,out});line(g,`${nn(D.activeDays)} 天　${nn(D.talked)} 位好友`,1646,42,{w:700,c:'#e9bfc3',out});
+   g.save();g.globalAlpha=1-out;Posters.mark(g,CX-70,1790,25,C.cream,hexa(C.cream,.6));g.fillStyle=C.cream;g.font=`700 38px ${DI}`;g.textAlign='left';g.fillText('WeYear',CX-30,1803);g.restore();return}
+  /* 绽放：从中心弹开，再滑到第一幕声纹所在的位置 */
+  const u=t-BLOOM,b=ease(u/1.5),mv=io((u-.15)/1.5),S1=1240,x1=W-S1+230+S1/2,y1=-20+S1/2,S=(1560+(S1-1560)*mv)*(.06+.94*b);g.save();const x=CX+(x1-CX)*mv,y=CY+(y1-CY)*mv;g.translate(x,y);g.rotate((1-b)*-1.9);g.translate(-x,-y);ring(g,x,y,S,{progress:Math.min(1,.45+b*.6),inner:.52+.48*mv,time:t+3});g.restore();
+  const w=ease(u/1.1);if(w<1){g.save();g.globalAlpha=(1-w)*.75;g.strokeStyle='#ffc3b0';g.lineWidth=5*(1-w)+.5;g.beginPath();g.arc(CX,CY,40+w*1050,0,7);g.stroke();g.restore()}
+  Posters.frame(g,H,scenes[0],u-.45,D.title,true)};
+ const hexa=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
+ const from=i=>i?OPEN+(i-1)*HOLD:0,one=(g,i,t)=>!i?open(g,t):i<scenes.length?Posters.frame(g,H,scenes[i],t,D.title):tail(g,t);
+ /* 与报告同样的幕布转场：后一幕带着圆角滑上来 */
+ const draw=(g,t)=>{const i=t<OPEN?0:Math.min(scenes.length,1+Math.floor((t-OPEN+1e-6)/HOLD)),r=t-from(i);if(i&&r<CUT){const k=ease(r/CUT);g.save();g.translate(0,-H*.12*k);one(g,i-1,t-from(i-1));g.restore();g.fillStyle=`rgba(20,0,8,${.35*k})`;g.fillRect(0,0,W,H);const y=H*(1-k);g.save();g.beginPath();g.roundRect(0,y,W,H+80,60*(1-k)+.01);g.clip();g.translate(0,y);one(g,i,r);g.restore()}else one(g,i,r)};
+ return{draw,sec,n:scenes.length-1}}
+
+/* 通用编码：draw(画布上下文, 秒) 画一帧，可为异步；audio 为 AudioBuffer 或其 Promise */
+async function encode({width,height,fps,seconds,draw,audio,bitrate,codec=V,progress=()=>{}}){
+ const cv=document.createElement('canvas'),n=Math.round(seconds*fps);cv.width=width;cv.height=height;const g=cv.getContext('2d',{alpha:false});
+ const k={kind:'video',id:1,w:width,h:height,scale:fps*1000,samples:[]};let err,last=-1;
+ const cfg={codec,width,height,bitrate,framerate:fps,latencyMode:'quality',avc:{format:'avc'}};if(!(await VideoEncoder.isConfigSupported(cfg)).supported)throw Error('这台设备不支持 H.264 编码');
+ const sound=audio?await encodeAudio(audio).catch(()=>null):null;
+ const e=new VideoEncoder({output:(ch,m)=>{if(m?.decoderConfig?.description)k.desc=new Uint8Array(m.decoderConfig.description).slice();if(ch.timestamp<last)err=Error('编码器输出了乱序帧');last=ch.timestamp;const d=new Uint8Array(ch.byteLength);ch.copyTo(d);k.samples.push({data:d,dur:1000,key:ch.type=='key'})},error:x=>err=x});
+ e.configure(cfg);
+ for(let i=0;i<n;i++){if(err)throw err;await draw(g,i/fps);const f=new VideoFrame(cv,{timestamp:Math.round(i/fps*1e6),duration:Math.round(1e6/fps)});e.encode(f,{keyFrame:i%(fps*2)==0});f.close();
+  if(i%4==0){progress(i/n);await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)})}while(e.encodeQueueSize>6)await new Promise(r=>setTimeout(r,2))}
+ await e.flush();e.close();if(err)throw err;const tracks=[k];if(sound){sound.id=2;tracks.push(sound)}progress(1);return mux(tracks)}
+async function make(D,mode,ids,progress,opt={}){const{draw,sec,n}=story(D,mode,ids);return encode({width:W,height:H,fps:FPS,seconds:sec,draw,audio:music(n),bitrate:opt.bitrate||9e6,progress})}
+return{supported,encode,make,story,music,loop,length,band,groove,CH,W,H,FPS}})();
+
+</script>
+<script>
+/* 把统计数据编排成一幕一幕的年报。没有被选中或数据不足的幕自动跳过。 */
+{
+const D=JSON.parse(document.getElementById('data').textContent),K=Kit,{esc,nn,C,pct,md,dur,clock,tip,WD}=K;
+K.setup(D);let mode=D.names=='name'?'initial':D.names;const many=D.years.length>1,Y=many?'这些年':'这一年';
+const $=id=>document.getElementById(id),S=[],draw=[],has=k=>D.modules.includes(k),P=D.people,A=D.portrait?.axes;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const box=(id,fn)=>{draw.push([id,fn]);return`<div class="plot wait" id="${id}"></div>`};
+const up=(h,d=.12)=>`<div class="up wait" style="--d:${d}s">${h}</div>`;
+const scene=(tone,title,lede,body,cls='')=>S.push(`<section class="scene ${tone} ${cls}"><div class="in">${title?`<h2 class="split wait">${title}</h2>`:''}${lede?`<p class="lede up wait">${lede}</p>`:''}${body?`<div class="${title?'body':''}">${body}</div>`:''}</div></section>`);
+const idx=a=>a.indexOf(Math.max(...a)),sum=a=>a.reduce((x,y)=>x+y,0),unit=s=>dur(s).replace(/ (.+)/,'<small>$1</small>');
+const cnt=(v,d=0)=>`<span data-n="${v}" data-d="${d}">${Number(v).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d})}</span>`;
+const ML=[...Array(12)].map((_,i)=>i+1+'月'),[M1,M2]=D.months12,span=M1==1&&M2==12?'':` ${M1}${M1==M2?'':`–${M2}`} 月`;
+
+/* 封面 */
+S.push(`<section class="scene wine cover" id="cover"><div class="in"><div class="say"><h1 class="split wait">${D.title} 年${span}，你说了</h1><span class="big num">${cnt(D.sent)}</span><h1 class="split wait">句话</h1></div>
+<div class="disc"><canvas id="disc" role="img" aria-label="全年每日消息环形图"></canvas><div class="read" id="read"></div></div><span class="cue"></span></div></section>`);
+{const c=D.compare,g=(k,v,u,key)=>{const p=c&&c.last[key]?Math.round((c.now[key]/c.last[key]-1)*100):0;return K.figure(k,cnt(v)+(u?`<small>${u}</small>`:''),p?`${p>0?'↑':'↓'} ${Math.abs(p)}% 较去年`:'')};
+scene('wine',`${Y}，你有 ${nn(D.activeDays)} 天开了口`,'',up(`<div class="figs">${g('写下的字',D.chars,'','chars')}${g('聊过的好友',D.talked,'位','talked')}${D.spokeGroups?g('说过话的群',D.spokeGroups,'个'):''}${g('最长连续开口',D.streak,'天')}${g('私聊收到',D.recvPrivate,'条')}</div>`),'same')}
+
+/* 画像 */
+if(A){const name=`${D.portrait.night?'夜色':'白昼'}里的${D.portrait.open?'点火者':'守候者'}`;
+scene('ivory',`你是${name}`,`${A.speak<50?'听得比说得多':'说得比听得多'}，把 ${A.focus}% 的私聊留给了五个人。`,up(K.spectrum([
+ {l:'回应',r:'发起',v:A.open,t:A.open<50?'朋友找你聊，你总在':'常常由你，点亮一段对话'},{l:'白昼',r:'夜晚',v:A.night,mid:43,t:`${A.night}% 的话说在晚上八点以后`},{l:'广泛',r:'专注',v:A.focus,t:`${A.focus}% 的私聊给了前五位好友`},
+ {l:'倾听',r:'表达',v:A.speak,t:A.speak<50?'你更愿意听':'你有很多想分享'},{l:'从容',r:'秒回',v:A.fast,t:`${A.fast}% 的回复不到一分钟`},{l:'文字',r:'影音',v:A.media,t:`${A.media}% 的消息不是文字`}]),.4))}
+
+/* 聊天 MBTI */
+if(D.mbti){const m=D.mbti,W={E:'外放',I:'内敛',N:'脑洞',S:'务实',F:'感受',T:'道理',J:'计划',P:'随性'};
+scene('fire',`聊天里的你，是${m.name}`,'',`<div class="mbti">${m.axes.map(([a,b,v],i)=>{const on=v>=50?a:b,off=v>=50?b:a,p=v>=50?v:100-v;return`<div class="up wait" style="--d:${i*.14}s"><b class="num">${on}</b><div class="mb"><i style="--w:${p}%"></i></div><p><span>${W[on]} ${p}%</span><span>${W[off]}</span></p></div>`}).join('')}</div>`)}
+
+/* 起伏 */
+if(has('year')){
+ const peak=D.surges.length?D.surges[idx(D.surges.map(e=>e.n))]:null;
+ if(D.busiest)scene('blush',`${md(D.busiest.day)}，你一天说了 ${nn(D.busiest.n)} 句`,peak&&peak.day==D.busiest.day?`是平日的 ${(peak.n/Math.max(peak.base,1)).toFixed(1)} 倍，${peak.share}% 说给了${esc(peak.name)}。`:'',K.legend()+box('wave',w=>K.wave(w,D))+`<div style="height:clamp(40px,7vh,80px)"></div>`+box('cal',w=>K.calendar(w,D)));
+ const MC=D.monthCompany.filter(Boolean);
+ if(MC.length>=2)scene('ivory',new Set(MC.map(x=>x.name)).size==1?`${many?'每一年':'每个月'}，陪你最多的都是${esc(MC[0].name)}`:`${many?'每一年':MC.length==12?'十二个月':`${MC.length} 个月`}，谁是主角`,'',`<ul class="cast">${D.monthCompany.map((x,i)=>x?`<li class="up wait" style="--d:${i*.06}s"><em>${D.slots[i]}</em><b>${esc(x.name)}</b><span>${nn(x.n)} 条</span></li>`:'').join('')}</ul>`);
+ if(D.holidays.length>=3){const h=D.holidays.find(x=>x.festival=='除夕')||D.holidays[idx(D.holidays.map(x=>x.n))];
+  scene('fire',`${h.festival}那天，你和${esc(h.name)}说得最多`,'',`<ul class="fest">${D.holidays.map((x,i)=>`<li class="up wait" style="--d:${i*.05}s"><em>${x.festival}</em><b>${esc(x.name)}</b><span>${nn(x.n)} 句</span></li>`).join('')}</ul>`)}
+ const MT={first:e=>['第一句话',`${e.at.slice(11)}，给${e.name}`],busiest:e=>['话最多',`${nn(e.n)} 句`],widest:e=>['见字如面',`一天联系了 ${e.n} 位好友`],latest:e=>['最晚的夜',`${e.at.slice(11)}，还在和${e.name}说话`],
+  marathon:e=>['停不下来',`和${e.name}，${dur(e.secs)}里 ${nn(e.n)} 条`],call:e=>['最长的电话',`和${e.name}，${dur(e.secs)}`],silent:e=>['沉默',`${e.n} 天没有开口`]};
+ if(D.moments.length>=3)scene('ivory','值得记住的日子','',`<ol class="tl">${D.moments.map((e,i)=>{const[a,b]=MT[e.type](e);return`<li class="up wait" style="--d:${i*.12}s"><time>${many?`<small>${e.at.slice(0,4)}</small>`:''}${+e.at.slice(5,7)}.${e.at.slice(8,10)}</time><b>${a}</b><span>${esc(b)}</span></li>`}).join('')}</ol>`,'same')}
+
+/* 作息 */
+if(has('rhythm')){const ph=idx(D.hours),wd=idx(D.weekday),sp=D.spans;
+ if(sp)scene('wine',`${clock(sp.first)} 开口，${clock(sp.last)} 收声`,'',box('spans',w=>K.spans(w,D)));
+ scene('wine',`${ph} 点，你最想说话`,'',`<div class="wide">${box('heat',w=>K.heat(w,D))}<div class="stack up wait">${K.figure('最活跃的一天',WD[wd],`${nn(D.weekday[wd])} 句`,1)}${K.figure('凌晨说的话',cnt(D.nightCount),D.latest?`最晚到 ${D.latest.slice(11)}`:'')}${K.figure('留给周末',cnt(pct(D.weekend,D.sent))+'<small>%</small>')}</div></div>`,sp?'same':'');
+ const hc=D.hourCompany.filter(Boolean);
+ if(hc.length>=6){const nt=D.hourCompany[23]||D.hourCompany[22]||hc.at(-1);scene('blush',`夜深时，${esc(nt.name)}还在`,'',box('dial',w=>K.dial(w,D.hourCompany)))}}
+
+/* 关系 */
+if(has('people')&&P.length){const h=D.highlights,hl=[];
+ scene('ivory',`聊得最多的人，是${esc(P[0].name)}`,`${P[0].days} 天，${nn(P[0].total)} 条，最长连续聊了 ${P[0].streak} 天。`,up(`<div class="top">${K.legend()}${K.seg('fr',[['total','总量'],['sent','我说'],['start','常找 TA'],['reply','我秒回']],'total')}</div><div id="friends" class="wait"></div>`));
+ if(P.length>=3)scene('blush',many?'一场跑了很多年的比赛':'一场持续全年的赛跑','','<div class="race" id="race"></div>');
+ if(P.length>=3)scene('ivory','有人路过，有人留下','',box('ridge',w=>K.ridges(w,P,D.ticks)));
+ if(h.warmest&&h.warmest.trend>0)hl.push(K.figure('越聊越热',esc(h.warmest.name),`${nn(h.warmest.h1)} → ${nn(h.warmest.h2)} 条`,1));
+ if(h.coolest)hl.push(K.figure('慢慢安静',esc(h.coolest.name),`${nn(h.coolest.h1)} → ${nn(h.coolest.h2)} 条`,1));
+ if(h.nightFriend)hl.push(K.figure('深夜限定',esc(h.nightFriend.name),`${h.nightFriend.night}% 的话在凌晨`,1));
+ if(h.fastest)hl.push(K.figure('最让你秒回',esc(h.fastest.name),`${dur(h.fastest.myReply)}`,1));
+ const lw=D.lastWord;if(lw&&lw.mine.rate>50)hl.push(K.figure('舍不得说再见',esc(lw.mine.name),'聊到最后，你常想再说一句',1));if(lw&&lw.theirs.rate>50)hl.push(K.figure('陪你到最后',esc(lw.theirs.name),'聊到最后，TA 常会接住你的话',1));
+ if(D.compass.length>2)scene('ivory','你们相处的样子','',box('comp',w=>K.compass(w,D.compass))+(hl.length?`<div class="up wait" style="margin-top:64px"><div class="figs">${hl.join('')}</div></div>`:''),'same');
+ else if(hl.length)scene('ivory','他们各有各的样子','',up(`<div class="figs">${hl.join('')}</div>`),'same')}
+
+/* 圈层 */
+if(D.circles){const c=D.circles,a=D.arrivals,t3=c.top.find(x=>x[0]==3)||c.top.at(-1);
+ scene('wine',`${t3[0]} 个人，占去你 ${t3[1]}% 的私聊`,'',`<div class="two" style="align-items:center">${box('rings',w=>K.rings(w,c.layers))}<div>${['常伴左右','时常联系','偶尔问候','点头之交'].map((n,i)=>`<div class="lay up wait" style="--d:${i*.12}s"><b>${n}</b><span class="num">${cnt(c.layers[i].people)}<small>人</small></span><span class="num">${cnt(c.layers[i].share,1)}<small>%</small></span></div>`).join('')}</div></div>`);
+ const who=(t,l,f,i)=>l.length?`<div class="up wait" style="--d:${i*.14}s"><h3>${t}</h3><ul>${l.map(x=>`<li><b>${esc(x.name)}</b><span>${f(x)}</span></li>`).join('')}</ul></div>`:'';
+ if(a.fresh.length+a.back.length+a.quiet.length)scene('wine','有人来，有人回来','',`<div class="who">${who('初次相遇',a.fresh,x=>md(x.day),0)}${who('久别重逢',a.back,x=>`隔了 ${x.days} 天`,1)}${who('渐渐安静',a.quiet,x=>`停在 ${md(x.day)}`,2)}</div>`,'same')}
+
+/* 对话 */
+if(D.sessions){const R=D.replies,Q=D.sessions,u=D.unison,b=D.burst;
+ scene('blush',R?`${dur(Math.max(R.myMedian,R.theirMedian))}左右，就有回应`:`你们聊了 ${nn(Q.count)} 场`,'',
+ `${R?box('mirror',w=>K.mirror(w,{a:R.mine,b:R.theirs,labels:['1 分钟内','1–5 分钟','5–30 分钟','2 小时内','更久']})):''}<div class="up wait" style="margin-top:64px"><div class="figs">${K.figure('全年对话',cnt(Q.count)+'<small>场</small>')}${K.figure('通常一场',cnt(Q.median)+'<small>条</small>')}${K.figure('最密集的一场',cnt(Q.densest.n)+'<small>条</small>',`和${Q.densest.name}`)}</div></div>`);
+ const f=[];if(b)f.push(`<li class="up wait"><span class="num">${cnt(b.n)}</span>条，十分钟，和${esc(b.name)}</li>`);if(u)f.push(`<li class="up wait" style="--d:.25s"><span class="num">${cnt(u.total)}</span>次异口同声，${u.n==u.total?'全是':`${nn(u.n)} 次`}和${esc(u.name)}</li>`);
+ f.push(`<li class="up wait" style="--d:.4s"><span class="num">${cnt((Q.longest.secs/3600),1)}</span>小时，和${esc(Q.longest.name)}一场聊到底</li>`);
+ scene('ivory','那些停不下来的时候','',`<ul class="huge">${f.join('')}</ul>`)}
+
+/* 语言 */
+if(has('words')&&D.textCount){const z=D.hanzi,W=D.words,MW=D.monthWords,mx=W[0]?.[1]||1;
+ if(z)S.push(`<section class="scene fire"><div class="glyph wait" aria-hidden="true" data-par>${z.char}</div><div class="in"><div class="han"><h2 class="split wait">${many?'最像你的汉字':'你的年度汉字'}</h2><h2 class="split wait">是「${z.char}」</h2><div class="up wait" style="--d:.5s"><span class="num">${cnt(z.n)}</span></div></div></div></section>`);
+ if(MW.some(m=>m.length))scene('wine',many?'每一年，都有一个词':'每个月，都有一个词','',`<ul class="cast word">${MW.map((m,i)=>m.length?`<li class="up wait" style="--d:${i*.06}s"><em>${D.slots[i]}${many?'':' 月'}</em><b>${esc(m[0][0])}</b><span>${m.slice(1).map(x=>esc(x[0])).join('　')}</span></li>`:'').join('')}</ul>`);
+ if(W.length>=5)scene('ivory',`「${esc(W[0][0])}」，你说了 ${nn(W[0][1])} 次`,'',`<div class="wait"><div class="wall">${W.map(([w,n],i)=>`<span style="--i:${i};font-size:clamp(${Math.round(20+22*n/mx)}px,${(1.6+6.4*n/mx).toFixed(2)}vw,${Math.round(26+90*n/mx)}px)" ${tip(`${nn(n)} 次`)}>${esc(w)}</span>`).join('')}</div></div>`);
+ if(D.friendWords.length>=2)scene('blush','有些词，只对 TA 说','',`<div class="pair">${D.friendWords.map((f,i)=>`<div class="up wait" style="--d:${i*.09}s"><em>${esc(f.name)}</em><b>${esc(f.words[0][0])}</b><span>${f.words.slice(1).map(x=>esc(x[0])).join('　')}</span></div>`).join('')}</div>`);
+ const rank=(l,f)=>`<div class="wait">${K.ranks(l.map(f))}</div>`;
+ scene('ivory',`${nn(D.laugh)} 次大笑，${nn(D.questions)} 个问号`,`平均每句 ${D.avgLen} 个字，最长的一句写了 ${nn(D.maxLen)} 个字。`,`<div class="two">${D.phrases.length?`<div><h3>你常说</h3>${rank(D.phrases,p=>({name:p.name,parts:[[p.n,'s1']],val:nn(p.n),tip:p.to?`最常说给${p.to}`:`${nn(p.n)} 次`}))}</div>`:''}${D.emojis.length?`<div><h3>你常发</h3>${rank(D.emojis.slice(0,8),([k,v])=>({name:k,parts:[[v,'s1']],val:C(v),tip:`${k} ${nn(v)} 次`}))}</div>`:''}</div>`,'same')}
+
+/* 话题与心情 */
+if(D.topics){const t=D.topics,l=t.rank.slice(0,8);
+ scene('wine',`你最爱聊的，是${l[0][0]}`,'',`<div class="wait"><div class="topics">${l.map(([n,v,s],i)=>`<div style="--i:${i}" ${tip(`${nn(v)} 句`)}><b style="font-size:clamp(${Math.round(24+16*s/l[0][2])}px,${(2+4.2*s/l[0][2]).toFixed(1)}vw,${Math.round(30+58*s/l[0][2])}px)">${n}</b><i style="--w:${s/l[0][2]*100}%"></i><span class="num">${s}%</span></div>`).join('')}</div></div>`);
+ scene('blush','话题跟着季节走','',box('bub',w=>K.bubbles(w,{names:l.slice(0,7).map(x=>x[0]),months:t.months}))+(t.friends.length>=2?`<div class="part"><div class="pair">${t.friends.slice(0,6).map((f,i)=>`<div class="up wait" style="--d:${i*.07}s"><em>和${esc(f.name)}</em><b>${f.topic}</b><span>${f.share}%</span></div>`).join('')}</div></div>`:''))}
+if(D.moods){const m=D.moods,f=m.friends;
+ scene('fire',`你的话里，${m.bright}% 是明亮的`,'',`<div class="wide">${box('mood',w=>K.lines(w,{series:[{name:'明亮',v:m.months,c:'s1'}],labels:ML,every:w>560?1:3,fmt:v=>Math.round(v)+'%',names:false,opt100:true,H:Math.min(360,Math.max(240,w*.42)),label:'每月明亮情绪占比'}))}<div class="stack up wait">${m.rank.slice(0,4).map(([n,,s])=>K.figure(n,cnt(s,0)+'<small>%</small>')).join('')}</div></div>`);
+ if(f.length>=3)scene('ivory',`和${esc(f[0].name)}说话，你最开心`,'',`<div class="wait">${K.ranks(f.map(x=>({name:x.name,parts:[[x.joy,'s1']],val:Math.round(x.joy)+'%',tip:`${x.name}\n100 句里，约 ${Math.round(x.joy)} 句是开心的`})),'lead')}</div>`)}
+
+/* 勋章与换算 */
+if(D.badges.length){scene('wine',`你解锁了 ${D.badges.length} 枚勋章`,'',`<ul class="badges">${D.badges.map((b,i)=>`<li class="up" style="--d:${i*.07}s"><div class="wait">${K.medal(i)}</div><div class="up wait" style="--d:${i*.07+.1}s"><b>${b.title}</b><span>${esc(b.line.replace('{name}',b.name||''))}</span></div></li>`).join('')}</ul>`);
+ const eq=[];/* 每页按 800 字、每字 5 毫米、操场 400 米、电影 2 小时折算 */
+ if(D.chars>=8000)eq.push([D.chars/800,0,'页稿纸，写满你打过的字']);if(D.chars*.005>=400)eq.push([D.chars*.005/400,1,'圈操场，把这些字排成一行']);if(D.callSecs>=14400)eq.push([D.callSecs/7200,0,'场电影，和你打电话的时间一样长']);
+ if(eq.length<3&&D.sent>=300)eq.push([D.sent/D.activeDays,0,'句，你平均每天说的话']);
+ if(eq.length)scene('fire',`把${Y}摊开`,'',`<ul class="huge">${eq.map(([v,d,t],i)=>`<li class="up wait" style="--d:${i*.18}s"><span class="num">${cnt(d?v.toFixed(1):Math.round(v),d)}</span>${t}</li>`).join('')}</ul>`)}
+
+/* 往来 */
+if(has('more')){const G=D.groups,c=D.calls,blk=(t,l)=>l.length?`<div><h3>${t}</h3><div class="wait">${K.ranks(l)}</div></div>`:'';
+ scene('ivory',G.length?`你最常出没在${esc(G[0].name)}`:c?`和${esc(c.people[0].name)}，聊了 ${dur(c.people[0].secs)}`:'文字之外','',`<div class="two">${blk('群聊',G.slice(0,8).map(g=>({name:g.name,parts:[[g.sent,'s1']],val:C(g.sent),tip:`${g.name}\n我说了 ${pct(g.sent,g.sent+g.recv)}%`})))}${c?blk('通话',c.people.map(p=>({name:p.name,parts:[[p.secs,'s1']],val:unit(p.secs),tip:`${p.name}\n${p.n} 次`}))):''}</div>
+ <div class="up wait" style="margin-top:72px"><div class="figs">${K.figure('发出红包与转账',cnt(D.redSent+D.transSent))}${K.figure('收到红包与转账',cnt(D.redRecv+D.transRecv))}${K.figure('撤回',cnt(D.recalls))}${K.figure('语音',cnt(D.voiceCount))}${K.figure('戳一戳',cnt(D.pats))}</div></div>`)}
+
+/* 画报与视频 */
+const pick=(k,l,on)=>l.map(([v,t])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${v==on}">${t}</button>`).join('');
+S.push(`<section class="scene wine studio" id="studio"><div class="in"><div class="hd"><h2 class="split wait">把${Y}，带走</h2><div class="ctl up wait">${D.names=='hidden'?'':`<div class="tri names" id="names">${D.names=='name'?`<div role="group" aria-label="名字写法"><b>名字</b>${pick('style',[['name','原名'],['initial','首字母']],'initial')}</div>`:''}<div role="group" aria-label="名字遮挡"><b>遮挡</b>${pick('cover',[['','无'],...(D.names.includes('-')?[]:[['last','末位'],['first','只留首位']]),['all','全部']],'')}</div></div>`}<button type="button" class="every" id="every">全选</button><button type="button" class="go" id="pack">保存画报</button><button type="button" class="go ghost" id="film">生成视频</button></div></div><div class="reel" id="reel"></div><footer><canvas id="logo" width="88" height="88" aria-hidden="true"></canvas><b>WeYear</b><span>${D.title}</span></footer></div></section>`);
+$('app').innerHTML=S.join('');
+
+/* 逐字拆分：数字与英文整体保留，标点跟随前一个字 */
+document.querySelectorAll('.split').forEach(h=>{const t=h.textContent;h.setAttribute('aria-label',t);const parts=t.match(/(?:[「『（“]?(?:[A-Za-z0-9:.,%–\-]+|[^\s])[，。、」』）”！？]*)|\s+/gu)||[];let i=0;h.innerHTML=parts.map(p=>/^\s/.test(p)?' ':`<span class="ch" aria-hidden="true"><span style="--i:${i++}">${esc(p)}</span></span>`).join('')});
+
+const friends=k=>{const key={total:p=>p.total,sent:p=>p.sent,start:p=>p.starts*p.myStart,reply:p=>-(p.myReply??1e9)}[k],val={start:p=>Math.round(p.starts*p.myStart/100)+'<small>次</small>',reply:p=>dur(p.myReply),sent:p=>C(p.sent),total:p=>C(p.total)}[k];
+ $('friends').innerHTML=K.ranks([...P].sort((a,b)=>key(b)-key(a)).map(p=>({name:p.name,parts:[[p.sent,'s1'],[p.recv,'s2']],val:val(p),tip:`${p.name}\n说 ${nn(p.sent)}，听 ${nn(p.recv)}\n${p.days} 天，连续 ${p.streak} 天`})),'lead')};
+if($('friends'))friends('total');
+draw.forEach(([i,f])=>K.mount(i,f));
+const run=$('race')&&K.race($('race'),P,D.ticks);
+
+/* 入场：进入视野后去掉 .wait，图形、文字、数字一起活过来 */
+const fmt=(v,d)=>Number(v).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const count=el=>{const v=+el.dataset.n,d=+el.dataset.d,t0=performance.now(),T=1500;el.style.minWidth=el.offsetWidth+'px';const f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/T));el.textContent=fmt(u<1?v*(1-(1-u)**4):v,d);if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const all=()=>{document.querySelectorAll('.wait').forEach(e=>e.classList.remove('wait'));document.querySelectorAll('[data-n][data-d]').forEach(e=>e.textContent=fmt(e.dataset.n,+e.dataset.d))};
+if(calm)all();else{
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.remove('wait')}),{rootMargin:'0px 0px -12% 0px'});
+ document.querySelectorAll('.wait').forEach(e=>io.observe(e));
+ const nio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){nio.unobserve(e.target);count(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('[data-n][data-d]').forEach(e=>nio.observe(e));
+ if(run){const rio=new IntersectionObserver(es=>{if(es[0].isIntersecting){rio.disconnect();run()}},{threshold:.5});rio.observe($('race'));$('race').onclick=run}
+}
+addEventListener('beforeprint',all);
+
+/* 声纹：绽放、呼吸、随滚动放大远去 */
+const cv=$('disc'),days=K.fold(D),rest=`<b>${D.title}</b>`;let hot=-1,prog=calm?1:0,seen=true;const t0=performance.now();
+const paint=(time=0)=>{const s=cv.clientWidth,r=Math.min(2,devicePixelRatio||1);if(!s)return;const px=Math.round(s*r);if(cv.width!=px)cv.width=cv.height=px;cv.getContext('2d').clearRect(0,0,px,px);K.disc(cv,D,{size:s,ratio:r,progress:prog,hot,time})};
+$('read').innerHTML=rest;paint();
+if(!calm){const loop=t=>{if(seen){prog=1-(1-Math.min(1,Math.max(0,(t-t0)/2200)))**3;paint((t-t0)/1000)}requestAnimationFrame(loop)};requestAnimationFrame(loop);setTimeout(()=>{if(prog<1&&document.hidden){prog=1;paint()}},2600);new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('cover'))}
+else new ResizeObserver(()=>paint()).observe(cv);
+cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,r=Math.hypot(x,y)/b.width*2,h=r>.24&&r<1?Math.floor(((Math.atan2(y,x)/2/Math.PI+1.25)%1)*days.length):-1;if(h==hot)return;hot=h;if(calm)paint();const d=days[h];
+ $('read').innerHTML=h<0?rest:`<b>${many?d.day.slice(0,7).replace('-',' 年 ')+' 月':md(d.day)}</b>${d.last<D.from||d.day>D.to?'·':`${many?'日均 ':''}说 ${nn(Math.round(d.said))}　听 ${nn(Math.round(d.heard))}`}`});
+cv.addEventListener('pointerleave',()=>{hot=-1;if(calm)paint();$('read').innerHTML=rest});
+if(!calm){const par=[...document.querySelectorAll('[data-par]')];let tick=0;const onScroll=()=>{tick=0;const h=innerHeight;if(scrollY<h*1.2)$('cover').style.setProperty('--p',Math.min(1,scrollY/h).toFixed(4));par.forEach(e=>{const b=e.parentElement.getBoundingClientRect();if(b.bottom>0&&b.top<h)e.style.setProperty('--y',((b.top+b.height/2-h/2)/h).toFixed(4))})};addEventListener('scroll',()=>tick||(tick=requestAnimationFrame(onScroll)),{passive:true});onScroll()}
+
+/* 每次都从封面翻起。窗口显示时，系统会把焦点交给页面里第一个按钮，浏览器随之滚过去；
+   在读者真正动手之前，把页面留在最上面 */
+{try{history.scrollRestoration='manual'}catch{}
+ const top=()=>{if(scrollY)scrollTo({top:0,behavior:'instant'})},hold=()=>{const a=document.activeElement;if(a&&a!=document.body)a.blur();top()},ev=['wheel','touchstart','pointerdown','keydown'];
+ const free=()=>{ev.forEach(e=>removeEventListener(e,free,true));removeEventListener('scroll',top);removeEventListener('focusin',hold);removeEventListener('resize',top)};
+ top();addEventListener('scroll',top);addEventListener('focusin',hold);addEventListener('resize',top);ev.forEach(e=>addEventListener(e,free,{capture:true,passive:true}));
+ const count=()=>document.hidden?addEventListener('visibilitychange',count,{once:true}):setTimeout(free,4000);count()}
+
+/* 背景音乐：在本机合成，循环播放。浏览器不许自动出声时，等第一次点按再响起 */
+const mute=document.createElement('button');mute.id='mute';mute.type='button';mute.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5z"/><path class="on" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg>';document.body.append(mute);
+const sound={want:true,ctx:null,gain:null,busy:false};try{sound.want=localStorage.getItem('weyear-mute')!='1'}catch{}
+const audible=()=>sound.want&&sound.gain&&sound.ctx.state=='running',icon=()=>{const on=audible();mute.classList.toggle('playing',!!on);mute.setAttribute('aria-label',on?'静音':'播放音乐');mute.setAttribute('aria-pressed',!on);mute.title=on?'静音':'播放音乐'};
+const level=(v,s=.6)=>{if(!sound.gain)return;const g=sound.gain.gain,t=sound.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)};
+const play=async()=>{const A=window.AudioContext;if(!A||!sound.want||document.hidden)return;sound.ctx??=new A();sound.ctx.onstatechange=icon;sound.ctx.resume().catch(()=>{});
+ if(!sound.gain&&!sound.busy){sound.busy=true;try{const m=await Film.loop(),n=sound.ctx.createBufferSource(),g=sound.ctx.createGain();n.buffer=m;n.loop=true;g.gain.value=0;n.connect(g).connect(sound.ctx.destination);n.start();sound.gain=g}catch{}sound.busy=false}
+ if(sound.want)level(.34,2.4);icon()};
+const quiet=()=>{level(0,.35);setTimeout(()=>{if(!sound.want||document.hidden||playing())sound.ctx?.suspend()},400)},playing=()=>!!document.querySelector('#view[open] video');
+mute.onclick=()=>{sound.want=!audible();try{localStorage.setItem('weyear-mute',sound.want?'0':'1')}catch{}if(sound.want)play();else quiet();setTimeout(icon,60)};
+const wakeUp=e=>{if(e.target.closest?.('#mute'))return;if(sound.want&&!playing())play();if(navigator.userActivation?.hasBeenActive!==false)['pointerup','touchend','keydown'].forEach(x=>removeEventListener(x,wakeUp,true))};['pointerup','touchend','keydown'].forEach(x=>addEventListener(x,wakeUp,true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else if(sound.want&&sound.gain&&!playing())play()});
+icon();setTimeout(play,900);
+
+/* 画报工坊：右上角圆点决定是否打包，点画面可放大（手机长按即可存图） */
+const reel=$('reel');let cards=[],pages=[],keep=[];const picked=new Map(),full=async i=>{const c=document.createElement('canvas');Posters.paint(c,pages[i],D.title);const b=await Posters.png(c);c.width=0;return b};
+/* 只画快滑到眼前的卡片 */
+const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){near.unobserve(e.target);const i=cards.indexOf(e.target);if(i>=0)Posters.paint(e.target.querySelector('canvas'),pages[i],D.title,.65)}}),{rootMargin:'0px 900px'});
+Posters.mark($('logo').getContext('2d'),44,44,42,'#f0603f','#f3cfc4');
+const tag=()=>`WeYear_${D.title}${{name:'','name-last':'_遮末位','name-first':'_只留首位',initial:'_首字母','initial-last':'_首字母_遮末位','initial-first':'_首字母_只留首位',hidden:'_隐藏名字'}[mode]}`,label=()=>{const n=keep.filter(Boolean).length;$('pack').textContent=`保存 ${n} 张画报`;$('every').textContent=n==keep.length?'全不选':'全选';if($('film')&&!$('film').disabled)$('film').textContent=`生成 ${Film.length(chosen().filter(x=>x!='封面').length)} 秒视频`},chosen=()=>pages.filter((_,i)=>keep[i]).map(p=>p.id);
+const deck=()=>{pages=Posters.pages(D,mode);if(cards.map(c=>c.dataset.id).join()!=pages.map(p=>p.id).join()){const first=Posters.pick(pages);keep=pages.map((p,i)=>picked.has(p.id)?picked.get(p.id):first[i]);const x=reel.scrollLeft;reel.innerHTML=pages.map((p,i)=>`<div class="card up wait" data-id="${p.id}" style="--i:${Math.min(i,8)}"><button type="button" class="pic" aria-label="放大「${p.id}」"><canvas width="702" height="936"></canvas></button><button type="button" class="sel" role="checkbox" aria-checked="${keep[i]}" aria-label="打包「${p.id}」"></button></div>`).join('');cards=[...reel.children];reel.scrollLeft=x;requestAnimationFrame(()=>setTimeout(()=>cards.forEach(c=>c.classList.remove('wait')),60))}near.disconnect();cards.forEach(c=>near.observe(c));label()};
+$('every').onclick=()=>{if(!cards.length)deck();const on=keep.some(k=>!k);keep=keep.map(()=>on);cards.forEach((c,i)=>{picked.set(pages[i].id,on);c.querySelector('.sel').setAttribute('aria-checked',on)});label()};
+const rio2=new IntersectionObserver(e=>{if(e[0].isIntersecting){rio2.disconnect();deck()}},{rootMargin:'300px'});rio2.observe($('studio'));
+{const box=$('names'),now={style:mode.split('-')[0],cover:''};box?.addEventListener('click',e=>{const{k,v}=e.target.dataset;if(!k)return;now[k]=v;if(k=='style'&&now.cover=='all')now.cover='';box.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==now[b.dataset.k]));box.classList.toggle('gone',now.cover=='all');mode=now.cover=='all'?'hidden':now.cover?`${now.style}-${now.cover}`:D.names=='name'?now.style:D.names;deck()})}
+$('pack').onclick=async()=>{const b=$('pack'),files=[];if(!cards.length)deck();const on=pages.map((_,i)=>i).filter(i=>keep[i]);if(!on.length)return;b.disabled=true;for(const[n,i]of on.entries()){b.textContent=`${n+1} / ${on.length}`;files.push([`${n+1}_${pages[i].id}.png`,new Uint8Array(await(await full(i)).arrayBuffer())])}Posters.save(Posters.zip(files),`${tag()}_画报.zip`);b.disabled=false;b.textContent='已保存';setTimeout(label,2200)};
+let down=null,moved=0;
+reel.addEventListener('pointerdown',e=>{moved=0;if(e.pointerType=='mouse')down=[e.clientX,reel.scrollLeft]});
+addEventListener('pointermove',e=>{if(down){const dx=e.clientX-down[0];moved=Math.max(moved,Math.abs(dx));if(moved>4)reel.classList.add('drag');reel.scrollLeft=down[1]-dx}});
+addEventListener('pointerup',()=>{down=null;reel.classList.remove('drag')});
+const tilt=(c,x,y)=>{const s=c.querySelector('canvas').style;s.setProperty('--rx',x);s.setProperty('--ry',y)};
+reel.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c||calm||e.pointerType!='mouse')return;const b=c.getBoundingClientRect();tilt(c,((e.clientX-b.left)/b.width*2-1).toFixed(2),((e.clientY-b.top)/b.height*2-1).toFixed(2))});
+reel.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c)tilt(c,0,0)});
+
+/* 放大查看：图片或视频 */
+const box2=document.createElement('dialog');box2.id='view';document.body.append(box2);let url='';
+const view=(blob,name,film)=>{URL.revokeObjectURL(url);url=URL.createObjectURL(blob);box2.innerHTML=film?`<video src="${url}" controls autoplay loop playsinline></video>`:`<img src="${url}" alt="画报">`;box2.insertAdjacentHTML('beforeend',`<div class="ctl"><button type="button" class="go" data-a="save">保存</button>${share(blob,name)?'<button type="button" class="go ghost" data-a="share">分享</button>':''}<button type="button" class="go ghost" data-a="close">关闭</button></div>`);if(film)quiet();
+ box2.onclick=e=>{const a=e.target.dataset?.a;if(a=='save')Posters.save(blob,name);else if(a=='share')navigator.share({files:[new File([blob],name,{type:blob.type})]}).catch(()=>{});else if(a=='close'||e.target==box2)box2.close()};box2.showModal()};
+const share=(blob,name)=>{try{return navigator.canShare?.({files:[new File([blob],name,{type:blob.type})]})}catch{return false}};
+box2.addEventListener('close',()=>{const film=box2.querySelector('video');box2.innerHTML='';if(film&&sound.want&&sound.gain)play()});
+reel.addEventListener('click',async e=>{const c=e.target.closest('.card');if(!c||moved>6)return;const i=cards.indexOf(c);if(e.target.classList.contains('sel')){picked.set(pages[i].id,keep[i]=!keep[i]);e.target.setAttribute('aria-checked',keep[i]);return label()}view(await full(i),`${tag()}_${pages[i].id}.png`)});
+if(!Film.supported())$('film').remove();
+else $('film').onclick=async()=>{const b=$('film');b.disabled=true;b.classList.add('busy');b.style.setProperty('--u',0);b.textContent='0%';if(!cards.length)deck();try{view(await Film.make(D,mode,chosen(),u=>{b.textContent=`${Math.round(u*100)}%`;b.style.setProperty('--u',u)}),`${tag()}.mp4`,true)}catch(e){b.title=e.message;b.textContent='没能生成';await new Promise(r=>setTimeout(r,2500))}b.disabled=false;b.classList.remove('busy');label()};
+
+/* 提示与切换 */
+const app=$('app'),tb=$('tip');
+const show=(el,x,y)=>{tb.textContent=el.dataset.tip;const w=tb.offsetWidth,h=tb.offsetHeight;tb.style.transform=`translate(${Math.max(8,Math.min(x+16,innerWidth-w-8))}px,${y+22+h>innerHeight?y-h-14:y+22}px)`;tb.style.opacity=1};
+const hide=()=>tb.style.opacity=0,hit=e=>{const el=e.target.closest?.('[data-tip]');el?show(el,e.clientX,e.clientY):hide()};
+app.addEventListener('pointermove',hit,{passive:true});app.addEventListener('pointerdown',hit);app.addEventListener('pointerleave',hide);addEventListener('scroll',hide,{passive:true});
+app.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el?.matches(':focus-visible')){const r=el.getBoundingClientRect();show(el,r.left+90,r.bottom-14)}});app.addEventListener('focusout',hide);
+app.addEventListener('click',e=>{const b=e.target.closest('[data-seg] button');if(!b)return;[...b.parentElement.children].forEach(x=>x.setAttribute('aria-pressed',x==b));const f=$('friends');f.classList.add('wait');friends(b.dataset.val);f.offsetWidth;requestAnimationFrame(()=>f.classList.remove('wait'))});
+
+/* 在 WeYear 应用里：页面自带窗口按钮与拖动区，没有系统标题栏 */
+const chrome2=()=>{if($('win')||!window.pywebview?.api?.toggle)return;const api=window.pywebview.api,I=['M1 6h10','M1.5 1.5h9v9h-9z','M1 1l10 10M11 1L1 11'],N=['最小化','还原或最大化','关闭'];let big=innerWidth>=screen.width-2;
+ const bar=document.createElement('div');bar.id='win';bar.innerHTML=I.map((d,i)=>`<button type="button" aria-label="${N[i]}"><svg viewBox="0 0 12 12"><path d="${d}"/></svg></button>`).join('');
+ const grab=document.createElement('div');grab.id='grab';const drag=()=>grab.classList.toggle('pywebview-drag-region',!big);document.body.append(grab,bar);document.body.classList.add('framed');drag();
+ addEventListener('resize',()=>{big=innerWidth>=screen.width-2;drag()});const flip=async()=>{big=await api.toggle();drag()};bar.children[0].onclick=()=>api.minimize();bar.children[1].onclick=flip;bar.children[2].onclick=()=>{document.body.style.transition='opacity .28s';document.body.style.opacity=0;setTimeout(()=>api.close(),260)};grab.ondblclick=flip;
+ let t=0;const wake=()=>{bar.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>bar.matches(':hover')||bar.classList.add('idle'),1800)};addEventListener('pointermove',wake,{passive:true});bar.addEventListener('focusin',wake);addEventListener('keydown',e=>{if(e.key=='Escape'&&big&&!box2.open)flip()});wake()};
+chrome2();addEventListener('pywebviewready',chrome2);
+}
+
+</script>
+</body>
+</html>

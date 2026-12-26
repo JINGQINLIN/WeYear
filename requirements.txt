@@ -1,0 +1,10 @@
+# 运行依赖；打包 exe 另需 pyinstaller
+pywebview>=6.2
+# 名字转拼音首字母
+pypinyin>=0.50
+# 中文分词，不装则退回内置的统计分词
+jieba>=0.42
+# 语义分析（话题与心情），不装则自动跳过
+numpy
+onnxruntime>=1.20
+tokenizers>=1.0

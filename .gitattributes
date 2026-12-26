@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.csv -text
+*.onnx binary
+*.mp4 binary
+*.webp binary
+*.png binary
+*.ico binary
+docs/demo.html linguist-generated
+weyear/model/vocab.txt linguist-vendored
+examples/** linguist-documentation

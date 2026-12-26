@@ -1,0 +1,20 @@
+# 个人年报含联系人与聊天统计，绝不提交
+/输出/
+WeYear_*.html
+WeYear_*.json
+错误记录.txt
+*.db
+*.db-wal
+*.db-shm
+
+# 成片体积大，发布到视频平台或 Releases
+/宣传/
+
+# 构建与缓存
+/dist/
+/build/
+__pycache__/
+*.egg-info/
+.venv/
+node_modules/
+/tools/promo/

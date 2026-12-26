@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weyear"
+description = "用自己的聊天记录，在本机生成一份年度报告"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+dynamic = ["version"]
+dependencies = ["pywebview>=6.2", "pypinyin>=0.50", "jieba>=0.42", "numpy", "onnxruntime>=1.20", "tokenizers>=1.0"]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.22"]
+
+[project.gui-scripts]
+weyear = "weyear.__main__:main"
+
+[tool.setuptools]
+packages = ["weyear"]
+
+[tool.setuptools.dynamic]
+version = { attr = "weyear.__version__" }
+
+[tool.setuptools.package-data]
+weyear = ["demo.json", "template.csv", "report/*", "ui/*", "model/*"]
